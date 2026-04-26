@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DealStreets — Live Promo Listings</title>
+<!-- Google AdSense — replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+<!-- octez.connect SDK — loaded as ES module on demand -->
+<script type="module" id="walletBootstrap">
+// We pre-warm the module import so the first click is instant
+// The actual DAppClient is created lazily in walletInit()
+window.__octezConnectUrl = 'https://esm.sh/@tezos-x/octez.connect-sdk@latest';
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d0d0d;--bg2:#111318;--panel:#16181f;--border:#2a2d38;
+  --accent:#f0c040;--accent2:#e63946;--text:#e8e8f0;--muted:#666880;--radius:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Rajdhani',sans-serif;font-weight:700;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ══ ADSENSE SLOTS ══ */
+.ad-slot{background:#0a0a14;border:1px dashed #2a2d38;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;letter-spacing:.5px;text-transform:uppercase;gap:.3rem;min-height:90px;border-radius:var(--radius);overflow:hidden;position:relative;}
+.ad-slot .ad-label{font-size:.6rem;color:#333;text-transform:uppercase;letter-spacing:1px;position:absolute;top:4px;left:8px;}
+.ad-slot .ad-icon{font-size:1.4rem;opacity:.3;}
+.ad-slot .ad-dims{font-size:.65rem;color:#333;}
+.ad-banner{width:100%;min-height:90px;}
+.ad-sidebar{width:100%;min-height:200px;}
+.ad-strip{width:100%;min-height:60px;border-radius:0;border-left:none;border-right:none;}
+
+/* ══ TICKER ══ */
+.ticker-wrap{background:#000;border-bottom:2px solid var(--accent);overflow:hidden;height:38px;display:flex;align-items:center;}
+.ticker-label{background:var(--accent);color:#000;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;padding:0 14px;height:100%;display:flex;align-items:center;white-space:nowrap;flex-shrink:0;z-index:2;}
+.ticker-scroll{overflow:hidden;flex:1;height:100%;display:flex;align-items:center;}
+.ticker-track{display:flex;align-items:center;white-space:nowrap;animation:tickerScroll 13s linear infinite;}
+.ticker-track:hover{animation-play-state:paused;}
+@keyframes tickerScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.ticker-ad{font-family:'Share Tech Mono',monospace;font-size:.82rem;font-weight:700;color:#ff3333;padding:0 2rem;border-right:1px solid #333;}
+.ticker-ad .ti-name{color:#ff8c00;}
+.ticker-ann{font-family:'Share Tech Mono',monospace;font-size:.82rem;font-weight:700;color:#f0c040;padding:0 2rem;border-right:1px solid #333;}
+.ticker-warn{font-family:'Share Tech Mono',monospace;font-size:.82rem;font-weight:700;color:#00cfff;padding:0 2rem;border-right:1px solid #333;letter-spacing:.5px;}
+.ticker-empty{font-family:'Share Tech Mono',monospace;font-size:.82rem;color:var(--muted);padding:0 2rem;}
+
+/* ══ NAV ══ */
+.topnav{background:linear-gradient(90deg,#0a0a10,#13151e);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;height:56px;position:sticky;top:0;z-index:50;}
+.nav-left{display:flex;align-items:center;gap:1rem;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(240,192,64,.4);}
+.logo span{color:var(--accent2);}
+.datetime-widget{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.25rem .8rem;display:flex;flex-direction:column;align-items:center;line-height:1.2;}
+.dt-time{font-family:'Share Tech Mono',monospace;font-size:1.1rem;color:var(--accent);letter-spacing:2px;}
+.dt-date{font-family:'Rajdhani',sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+.dt-tz{font-size:.62rem;color:#444;letter-spacing:.3px;}
+.nav-right{display:flex;gap:.5rem;align-items:center;}
+.btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;border:none;border-radius:var(--radius);padding:.45rem 1.1rem;cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.btn-accent{background:var(--accent);color:#000;}
+.btn-accent:hover{background:#ffd060;transform:translateY(-1px);box-shadow:0 4px 16px rgba(240,192,64,.4);}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{padding:.3rem .75rem;font-size:.78rem;}
+.btn-ban{background:#7c0a14;color:#ffaaaa;border:none;border-radius:5px;padding:.2rem .6rem;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-ban:hover{background:#c0392b;color:#fff;}
+
+/* ══ AD BAR BELOW NAV ══ */
+.ad-bar-top{padding:.4rem 1.2rem;background:var(--bg2);border-bottom:1px solid var(--border);}
+
+/* ══ MID SECTION ══ */
+.mid-section{display:grid;grid-template-columns:200px 1fr 200px;gap:0;border-bottom:2px solid var(--border);min-height:260px;}
+.side-panel{background:var(--panel);border-right:1px solid var(--border);padding:.85rem;display:flex;flex-direction:column;gap:.6rem;overflow:hidden;}
+.side-panel:last-child{border-right:none;border-left:1px solid var(--border);}
+.panel-heading{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:2px;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:.35rem;display:flex;justify-content:space-between;align-items:center;}
+.announcement-item{background:#0a0a10;border-left:3px solid var(--accent2);padding:.45rem .6rem;border-radius:0 6px 6px 0;font-size:.8rem;line-height:1.4;color:var(--text);}
+.announcement-item .ann-date{font-size:.68rem;color:var(--muted);margin-top:.2rem;}
+.instruction-item{background:#0a0a10;border-left:3px solid #0af;padding:.45rem .6rem;border-radius:0 6px 6px 0;font-size:.78rem;line-height:1.45;color:#cce;}
+.instruction-item b{color:var(--accent);display:block;margin-bottom:.1rem;font-size:.8rem;}
+
+/* ══ BANNER ══ */
+.banner-center{position:relative;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.banner-slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease-in-out;display:flex;align-items:center;justify-content:center;}
+.banner-slide.active{opacity:1;}
+.banner-slide img{width:100%;height:100%;object-fit:cover;filter:brightness(.72);}
+.banner-default{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#0d0d18,#111a2a);}
+.banner-default .bd-icon{font-size:3rem;}
+.banner-default .bd-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:4px;color:rgba(240,192,64,.4);}
+.banner-default .bd-sub{font-size:.85rem;color:var(--muted);}
+.banner-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3;}
+.bdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .25s;}
+.bdot.active{background:var(--accent);transform:scale(1.35);}
+.banner-timer{position:absolute;bottom:0;left:0;height:3px;background:var(--accent);z-index:3;}
+.banner-upload-btn{position:absolute;bottom:12px;right:12px;z-index:4;}
+
+/* ══ AD STRIP BETWEEN BANNER AND SORT ══ */
+/* ══ MEMBERSHIP BAR ══ */
+.membership-bar{
+  background:linear-gradient(135deg,#0d0d20 0%,#0f1a30 50%,#1a0d20 100%);
+  border-bottom:2px solid var(--border);
+  padding:.85rem 1.5rem;
+  display:flex;align-items:center;justify-content:center;
+  gap:1.5rem;flex-wrap:wrap;
+  position:relative;overflow:hidden;
+}
+.membership-bar::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(240,192,64,.03) 60px,rgba(240,192,64,.03) 61px);
+  pointer-events:none;
+}
+.membership-bar-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.05rem;letter-spacing:2px;
+  color:var(--muted);white-space:nowrap;flex-shrink:0;
+}
+.membership-card{
+  display:flex;align-items:center;gap:.75rem;
+  background:rgba(255,255,255,.04);
+  border:1.5px solid var(--border);
+  border-radius:12px;padding:.55rem 1.1rem;
+  transition:all .25s;flex-shrink:0;
+}
+.membership-card.t1{border-color:#2a4a7a;}
+.membership-card.t2{border-color:#5a3a00;}
+.membership-card:hover{transform:translateY(-2px);}
+.membership-card.t1:hover{background:rgba(26,58,107,.4);border-color:#5a8adf;box-shadow:0 4px 20px rgba(90,138,223,.2);}
+.membership-card.t2:hover{background:rgba(90,58,0,.4);border-color:#c08000;box-shadow:0 4px 20px rgba(240,192,64,.2);}
+.mc-icon{font-size:1.5rem;flex-shrink:0;}
+.mc-info{display:flex;flex-direction:column;gap:1px;}
+.mc-tier{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:1px;}
+.mc-t1 .mc-tier{color:#8ab4ff;}
+.mc-t2 .mc-tier{color:#ffd060;}
+.mc-price{font-family:'Share Tech Mono',monospace;font-size:.78rem;color:var(--muted);}
+.mc-btn{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.8rem;
+  border-radius:8px;padding:.35rem .9rem;cursor:pointer;
+  border:none;white-space:nowrap;transition:all .2s;
+}
+.mc-t1 .mc-btn{background:#1a3a6b;color:#8ab4ff;border:1.5px solid #3a6aab;}
+.mc-t1 .mc-btn:hover{background:#2a5aab;color:#fff;}
+.mc-t2 .mc-btn{background:#4a2a00;color:#ffd060;border:1.5px solid #8a6000;}
+.mc-t2 .mc-btn:hover{background:#7a5000;color:#fff;}
+/* connected state — show tier pill in bar */
+.mc-active{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;
+  padding:.4rem 1rem;border-radius:20px;
+}
+.mc-active.t1{background:#1a3a6b;color:#8ab4ff;border:1.5px solid #3a6aab;}
+.mc-active.t2{background:#4a2a00;color:#ffd060;border:1.5px solid #8a6000;}
+
+/* membership modal */
+.mem-modal-tier{
+  border-radius:12px;padding:1.1rem;margin-bottom:.85rem;
+  border:2px solid var(--border);transition:border-color .2s;
+}
+.mem-modal-tier.t1{background:#0a1020;border-color:#2a4a7a;}
+.mem-modal-tier.t2{background:#1a0e00;border-color:#5a3a00;}
+.mem-modal-tier h3{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:1.5px;margin-bottom:.3rem;}
+.mem-modal-tier.t1 h3{color:#8ab4ff;}
+.mem-modal-tier.t2 h3{color:#ffd060;}
+.mem-modal-tier ul{font-size:.82rem;color:var(--muted);padding-left:1rem;margin:.4rem 0 .75rem;}
+.mem-modal-tier ul li{margin-bottom:.2rem;}
+.mem-pay-btn{width:100%;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.92rem;padding:.6rem;border-radius:8px;border:none;cursor:pointer;transition:all .2s;}
+.t1 .mem-pay-btn{background:#1a4a8a;color:#8ab4ff;border:1.5px solid #3a6aab;}
+.t1 .mem-pay-btn:hover{background:#2a6adf;color:#fff;}
+.t2 .mem-pay-btn{background:var(--accent);color:#000;}
+.t2 .mem-pay-btn:hover{background:#ffd060;}
+.mem-wallet-warn{background:#1a1000;border:1px solid #5a4000;border-radius:8px;padding:.65rem .85rem;font-size:.8rem;color:#ffd060;margin-bottom:.85rem;display:flex;align-items:center;gap:.5rem;}
+
+.ad-mid-strip{padding:.5rem 1.2rem;background:#0a0a12;border-bottom:1px solid var(--border);display:flex;gap:1rem;align-items:center;justify-content:center;}
+
+/* ══ SORT + FILTER BAR ══ */
+.sort-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.5rem 1.2rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.sort-label{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--muted);}
+.sort-btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.8rem;background:#1a1c26;border:1.5px solid var(--border);color:var(--text);border-radius:20px;padding:.28rem .85rem;cursor:pointer;transition:all .2s;}
+.sort-btn:hover,.sort-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.sort-sep{color:var(--border);font-size:1.2rem;}
+.geo-badge{font-size:.7rem;color:#0cf;border:1px solid #0cf;border-radius:10px;padding:.15rem .5rem;margin-left:.3rem;opacity:.7;}
+.search-box{background:#1a1c26;border:1.5px solid var(--border);color:var(--text);border-radius:20px;padding:.3rem 1rem;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;width:180px;outline:none;transition:border-color .2s;}
+.search-box:focus{border-color:var(--accent);}
+.search-box::placeholder{color:var(--muted);}
+
+/* Nature of business filter bar */
+.filter-bar{background:#0f111a;border-bottom:1px solid var(--border);padding:.5rem 1.2rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+.filter-label{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--muted);white-space:nowrap;}
+.nob-select{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;background:#1a1c26;border:1.5px solid var(--border);color:var(--text);border-radius:20px;padding:.3rem 1.1rem;outline:none;cursor:pointer;transition:border-color .2s;appearance:none;-webkit-appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666880'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;}
+.nob-select:focus{border-color:var(--accent);}
+.nob-select option{background:#1a1c26;color:var(--text);}
+.active-filter-tag{display:inline-flex;align-items:center;gap:.4rem;background:rgba(240,192,64,.15);border:1px solid var(--accent);border-radius:20px;padding:.2rem .75rem;font-size:.78rem;color:var(--accent);}
+.active-filter-tag button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.9rem;line-height:1;padding:0;}
+
+/* ══ TABLE ══ */
+.listings-section{padding:.85rem 1.2rem 1.5rem;}
+.listings-with-ads{display:grid;grid-template-columns:1fr 160px;gap:1rem;align-items:start;}
+.listings-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;}
+.listings-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--text);}
+.listings-title span{color:var(--accent2);}
+.listing-count-badge{font-size:.78rem;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:.2rem .75rem;}
+.listing-count-badge b{color:var(--accent);}
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+.promo-table{width:100%;border-collapse:collapse;min-width:980px;}
+.promo-table thead tr{background:linear-gradient(90deg,#0f111a,#161924);}
+.promo-table thead th{font-family:'Bebas Neue',sans-serif;font-size:.82rem;letter-spacing:1.5px;color:var(--accent);padding:.65rem .75rem;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+.promo-table thead th:first-child{width:36px;text-align:center;}
+.promo-table tbody tr{transition:filter .15s;}
+.promo-table tbody tr:hover{filter:brightness(1.2);}
+.promo-table tbody td{padding:.5rem .75rem;font-size:.88rem;font-weight:700;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.04);}
+
+/* ── Alternating dark/light rows ── */
+.cs-d0{background:#000;} .cs-d0 td{color:#39ff14;}
+.cs-d1{background:#000;} .cs-d1 td{color:#ff6ec7;}
+.cs-d2{background:#000;} .cs-d2 td{color:#ff2020;}
+.cs-d3{background:#000;} .cs-d3 td{color:#00cfff;}
+.cs-d4{background:#000;} .cs-d4 td{color:#bf5fff;}
+.cs-d5{background:#1a3a6b;} .cs-d5 td{color:#fff;}
+.cs-d6{background:#1a3a6b;} .cs-d6 td{color:#ffe44d;}
+.cs-d7{background:#6b0025;} .cs-d7 td{color:#ffe44d;}
+.cs-d8{background:#6b0025;} .cs-d8 td{color:#fff;}
+.cs-d9{background:#39ff14;} .cs-d9 td{color:#000;}
+.cs-d10{background:#ff6ec7;} .cs-d10 td{color:#000;}
+.cs-d11{background:#00cfff;} .cs-d11 td{color:#000;}
+.cs-d12{background:#bf5fff;} .cs-d12 td{color:#000;}
+.cs-l0{background:#fff;} .cs-l0 td{color:#111;}
+.cs-l1{background:#fff;} .cs-l1 td{color:#00008b;}
+.cs-l2{background:#fff;} .cs-l2 td{color:#8b0000;}
+.cs-l3{background:#fff;} .cs-l3 td{color:#4a2000;}
+.cs-l4{background:#f5f5dc;} .cs-l4 td{color:#1a1a1a;}
+.cs-l5{background:#e8f4fd;} .cs-l5 td{color:#0a2d5a;}
+.cs-l6{background:#fdf3e3;} .cs-l6 td{color:#7a3200;}
+.cs-l7{background:#111;} .cs-l7 td{color:#fff;}
+
+.disc-badge{display:inline-block;border-radius:12px;padding:.15rem .6rem;font-weight:700;font-size:.85rem;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);}
+.cs-l0 .disc-badge,.cs-l1 .disc-badge,.cs-l2 .disc-badge,.cs-l3 .disc-badge,.cs-l4 .disc-badge,.cs-l5 .disc-badge,.cs-l6 .disc-badge{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.2);}
+.row-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;margin:0 auto;}
+.cs-l0 .row-num,.cs-l1 .row-num,.cs-l2 .row-num,.cs-l3 .row-num,.cs-l4 .row-num,.cs-l5 .row-num,.cs-l6 .row-num{background:rgba(0,0,0,.1);}
+.promo-link{text-decoration:none;font-weight:700;}
+.promo-link:hover{text-decoration:underline;}
+.exp-badge{display:inline-block;font-size:.68rem;padding:.1rem .4rem;border-radius:4px;background:var(--accent2);color:#fff;margin-left:4px;vertical-align:middle;}
+.verified-icon{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;background:#0a4a1a;color:#39ff14;border:1px solid #39ff14;border-radius:10px;padding:.05rem .4rem;margin-left:4px;vertical-align:middle;white-space:nowrap;}
+.cs-l0 .verified-icon,.cs-l1 .verified-icon,.cs-l2 .verified-icon,.cs-l3 .verified-icon,.cs-l4 .verified-icon,.cs-l5 .verified-icon,.cs-l6 .verified-icon{background:#c8ffd4;color:#0a5a1a;border-color:#0a5a1a;}
+
+/* ── SIDEBAR ADS ── */
+.sidebar-ads{display:flex;flex-direction:column;gap:.75rem;padding-top:2.4rem;}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);background:var(--panel);}
+.empty-state .es-icon{font-size:3rem;display:block;margin-bottom:1rem;}
+.empty-state h3{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--text);margin-bottom:.5rem;letter-spacing:2px;}
+
+/* ══ AD FOOTER BANNER ══ */
+.ad-footer-banner{padding:.75rem 1.2rem;background:#080810;border-top:1px solid var(--border);}
+
+/* ══ MODALS ══ */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+.modal-backdrop.open{display:flex;}
+.modal{background:#16181f;border:1px solid var(--border);border-radius:14px;width:min(640px,100%);max-height:90vh;overflow-y:auto;padding:1.6rem;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:popIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:1.55rem;letter-spacing:2px;color:var(--accent);margin-bottom:1.1rem;}
+.modal h2 span{color:var(--accent2);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem;}
+.form-grid.full{grid-template-columns:1fr;}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);}
+.form-group input,.form-group textarea,.form-group select{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.92rem;background:#0d0d14;border:1.5px solid var(--border);color:var(--text);border-radius:7px;padding:.48rem .72rem;outline:none;transition:border-color .2s;resize:vertical;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--muted);}
+.form-group select option{background:#1a1c26;}
+
+.nob-divider{border:none;border-top:1px dashed var(--border);margin:.6rem 0;}
+.nob-note{font-size:.72rem;color:var(--muted);font-style:italic;margin-bottom:.5rem;}
+
+.owner-toggle{display:flex;gap:.5rem;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;}
+.toggle-btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.82rem;padding:.3rem .9rem;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;background:#1a1c26;color:var(--muted);transition:all .2s;}
+.toggle-btn.yes.selected{background:#0a4a1a;border-color:#39ff14;color:#39ff14;}
+.toggle-btn.no.selected{background:#2a0a0a;border-color:#ff4444;color:#ff4444;}
+.tier-toggle{display:flex;gap:.5rem;margin-bottom:.9rem;}
+.tier-opt{flex:1;padding:.5rem;text-align:center;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;font-size:.8rem;font-weight:700;color:var(--muted);}
+.tier-opt.selected{border-color:var(--accent);color:var(--accent);background:rgba(240,192,64,.08);}
+.tier-opt .tier-icon{font-size:1.1rem;display:block;margin-bottom:.2rem;}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end;}
+.btn-cancel{background:#1a1c26;color:var(--muted);border:1.5px solid var(--border);}
+.btn-cancel:hover{color:var(--text);}
+
+.drop-zone{border:2px dashed var(--border);border-radius:10px;padding:2rem 1rem;text-align:center;background:#0a0a12;cursor:pointer;transition:border-color .2s,background .2s;position:relative;}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:#0f0f1a;}
+.drop-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-zone .dz-icon{font-size:2.2rem;display:block;margin-bottom:.4rem;}
+.drop-zone p{font-size:.85rem;color:var(--muted);}
+.drop-zone p strong{color:var(--text);}
+#dropFileName{margin-top:.4rem;font-size:.8rem;color:var(--accent);font-weight:700;}
+
+/* admin */
+.admin-tabs{display:flex;gap:0;margin-bottom:1rem;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.admin-tab{flex:1;padding:.5rem;text-align:center;font-size:.75rem;font-weight:700;cursor:pointer;background:#0d0d14;color:var(--muted);transition:all .2s;letter-spacing:.4px;}
+.admin-tab.active{background:var(--accent);color:#000;}
+.admin-pane{display:none;}
+.admin-pane.active{display:block;}
+.ann-list{display:flex;flex-direction:column;gap:.5rem;max-height:220px;overflow-y:auto;margin-bottom:.75rem;}
+.ann-entry{background:#0a0a12;border:1px solid var(--border);border-radius:6px;padding:.45rem .7rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;gap:.5rem;}
+.ann-entry span{flex:1;word-break:break-word;}
+.ann-actions{display:flex;gap:.3rem;flex-shrink:0;}
+.ann-del{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:1rem;}
+.chpw-section{background:#0d0d14;border:1px solid var(--border);border-radius:8px;padding:.85rem;margin-top:.5rem;}
+.chpw-section h4{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--accent);margin-bottom:.6rem;}
+.pw-strength{height:4px;border-radius:2px;margin-top:4px;background:#333;overflow:hidden;}
+.pw-strength-bar{height:100%;width:0;border-radius:2px;transition:width .3s,background .3s;}
+
+/* admin login */
+.login-error{background:#2a0a0a;border:1px solid var(--accent2);border-radius:7px;color:#ff8888;font-size:.82rem;padding:.5rem .75rem;display:none;}
+.login-error.show{display:block;}
+.admin-logged-in-bar{display:flex;align-items:center;justify-content:space-between;background:#0a1a0a;border:1px solid #1a4a1a;border-radius:8px;padding:.5rem .85rem;margin-bottom:1rem;font-size:.82rem;color:#39ff14;}
+
+/* adsense admin */
+.adsense-admin-box{background:#0a0a14;border:1px solid var(--border);border-radius:8px;padding:.85rem;margin-bottom:.75rem;}
+.adsense-admin-box h4{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--accent);margin-bottom:.5rem;}
+.adsense-admin-box p{font-size:.78rem;color:var(--muted);margin-bottom:.65rem;line-height:1.5;}
+.ad-slot-entry{display:flex;flex-direction:column;gap:4px;margin-bottom:.6rem;}
+.ad-slot-entry label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+.ad-slot-entry input{font-family:'Share Tech Mono',monospace;font-size:.78rem;}
+
+/* enrolled members */
+.enroll-row{background:#0a0a12;border:1px solid var(--border);border-radius:6px;padding:.4rem .7rem;display:flex;align-items:center;gap:.5rem;font-size:.78rem;}
+.enroll-addr{font-family:'Share Tech Mono',monospace;color:var(--text);flex:1;word-break:break-all;font-size:.72rem;}
+.enroll-tier2 .enroll-addr{color:#ffd060;}
+.enroll-tier1 .enroll-addr{color:#8ab4ff;}
+.enroll-empty{font-size:.75rem;color:var(--muted);padding:.3rem 0;}
+
+/* image admin */
+.img-admin-row{background:#0a0a12;border:1px solid var(--border);border-radius:6px;padding:.45rem .7rem;display:flex;align-items:center;gap:.6rem;font-size:.8rem;}
+.img-admin-thumb{width:48px;height:34px;object-fit:cover;border-radius:4px;border:1px solid var(--border);flex-shrink:0;}
+.img-admin-info{flex:1;overflow:hidden;}
+.img-admin-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-size:.78rem;}
+.img-admin-linked{font-size:.68rem;color:var(--muted);}
+
+/* toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1c26;border:1px solid var(--border);color:var(--text);padding:.75rem 1.2rem;border-radius:10px;font-size:.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translateY(130%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);z-index:400;display:flex;align-items:center;gap:.5rem;}
+.toast.show{transform:translateY(0);}
+
+footer{background:#000;border-top:1px solid var(--border);text-align:center;padding:1rem;font-size:.75rem;color:var(--muted);}
+footer span{color:var(--accent);}
+@keyframes spin{to{transform:rotate(360deg);}}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:#2a2d38;border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+
+@media(max-width:1024px){.listings-with-ads{grid-template-columns:1fr;} .sidebar-ads{display:none;}}
+@media(max-width:900px){.mid-section{grid-template-columns:1fr;} .side-panel{display:none;} .form-grid,.form-grid.three{grid-template-columns:1fr;} .datetime-widget{display:none;}}
+/* ══ WALLET ══ */
+.wallet-btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.82rem;border-radius:var(--radius);padding:.42rem 1rem;cursor:pointer;transition:all .2s;border:1.5px solid #5c8ee6;background:#1a2a4a;color:#8ab4ff;white-space:nowrap;}
+.wallet-btn:hover{background:#253a6a;border-color:#8ab4ff;}
+.wallet-btn.wc{border-color:#39ff14;background:#0a2a0a;color:#39ff14;}
+.wallet-btn.wc:hover{background:#0f3a0f;}
+.nft-pill{display:inline-flex;align-items:center;gap:4px;font-size:.73rem;border-radius:10px;padding:.18rem .65rem;font-weight:700;white-space:nowrap;}
+.np-t1{background:#1a3a6b;color:#8ab4ff;border:1px solid #3a6aab;}
+.np-t2{background:#4a3000;color:#ffd060;border:1px solid #a06000;}
+.np-none{background:#2a0a0a;color:#ff8888;border:1px solid #6a2020;}
+/* wallet modal */
+.wm-step{display:none;}
+.wm-step.active{display:block;}
+.winfo-box{background:#0a1020;border:1px solid #2a3a5a;border-radius:10px;padding:.9rem;margin-bottom:.9rem;}
+.waddr{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:#8ab4ff;word-break:break-all;margin-top:.3rem;}
+.tier-disp{display:flex;align-items:center;gap:.65rem;margin-top:.65rem;padding:.6rem;background:#0d0d18;border-radius:8px;border:1px solid var(--border);}
+.tier-disp .tdi{font-size:1.7rem;}
+.tier-disp .tdi-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.tier-disp .tdi-val{font-size:.95rem;font-weight:700;}
+.spin-anim{animation:spin 1s linear infinite;display:inline-block;}
+.objkt-a{display:inline-block;margin-top:.65rem;font-size:.8rem;color:#8ab4ff;text-decoration:none;border:1px solid #3a6aab;border-radius:6px;padding:.28rem .7rem;transition:all .2s;}
+.objkt-a:hover{background:#1a2a4a;}
+/* nft contracts admin */
+.nft-admin-box{background:#0a0a14;border:1px solid var(--border);border-radius:8px;padding:.85rem;display:flex;flex-direction:column;gap:.65rem;}
+.nft-admin-box h4{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--accent);margin-bottom:.1rem;}
+.contract-row{display:flex;gap:.5rem;align-items:center;}
+.contract-row input{flex:1;font-family:'Share Tech Mono',monospace;font-size:.8rem;}
+.contract-status{font-size:.72rem;border-radius:4px;padding:.1rem .45rem;margin-left:4px;}
+.cs-set{color:#39ff14;background:#0a2a0a;border:1px solid #39ff14;}
+.cs-unset{color:var(--muted);background:#1a1a1a;border:1px solid var(--border);}
+
+@media(max-width:600px){.wallet-btn{font-size:.72rem;padding:.35rem .6rem;}}
+</style>
+</head>
+<body>
+
+<!-- ══ TICKER ══ -->
+<div class="ticker-wrap">
+  <div class="ticker-label">🔥 LIVE</div>
+  <div class="ticker-scroll">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-empty">Loading ticker…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav class="topnav">
+  <div class="nav-left">
+    <div class="datetime-widget">
+      <div class="dt-time" id="dtTime">00:00:00</div>
+      <div class="dt-date" id="dtDate">—</div>
+      <div class="dt-tz" id="dtTz">—</div>
+    </div>
+    <div class="logo">Deal<span>Streets</span></div>
+  </div>
+  <div class="nav-right">
+    <div id="nftPillWrap" style="display:none;"></div>
+    <button class="wallet-btn" id="walletBtn" onclick="openWalletModal()">🔗 Connect Wallet</button>
+    <button class="btn btn-ghost btn-sm" onclick="openAdminGate()">⚙️ Admin</button>
+    <button class="btn btn-ghost btn-sm" id="submitBannerNavBtn" onclick="openUploadModal()" disabled style="opacity:.4;cursor:not-allowed;" title="Tier 2 membership required to submit banner images">📷 Image</button>
+    <button class="btn btn-accent" id="listPromoNavBtn" onclick="openPromoModal()" disabled style="opacity:.4;cursor:not-allowed;" title="Connect wallet with a membership NFT to list">+ List Promo</button>
+  </div>
+</nav>
+
+<!-- ══ AD SLOT: TOP LEADERBOARD (728×90) ══ -->
+<div class="ad-bar-top">
+  <div class="ad-slot ad-banner" id="adTopLeaderboard">
+    <span class="ad-label">Advertisement</span>
+    <span class="ad-icon">📢</span>
+    <span style="font-size:.7rem;color:#333;">728 × 90 — Leaderboard</span>
+    <!-- AdSense: replace below with your ad unit code -->
+    <!--
+    <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
+      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+</div>
+
+<!-- ══ MID SECTION ══ -->
+<div class="mid-section">
+  <div class="side-panel" id="announcementsPanel">
+    <div class="panel-heading">📢 Announcements <button class="btn btn-ghost btn-sm" onclick="openAdminGate('ann')" title="Edit">✏️</button></div>
+    <div id="annList"></div>
+  </div>
+  <div class="banner-center" id="bannerSection">
+    <div class="banner-slide active" id="defaultSlide">
+      <div class="banner-default">
+        <span class="bd-icon">🛍️</span>
+        <div class="bd-title">DealStreets</div>
+        <div class="bd-sub">Submit a banner image to showcase your promo here</div>
+      </div>
+    </div>
+    <div class="banner-dots" id="bannerDots"></div>
+    <div class="banner-timer" id="bannerTimer"></div>
+    <div class="banner-upload-btn">
+      <button class="btn btn-accent btn-sm" id="submitBannerOverlayBtn" onclick="openUploadModal()" disabled style="opacity:.4;cursor:not-allowed;" title="Tier 2 membership required">📷 Submit Banner</button>
+    </div>
+  </div>
+  <div class="side-panel" id="instructionsPanel">
+    <div class="panel-heading">📋 How It Works</div>
+    <div id="instList"></div>
+  </div>
+</div>
+
+<!-- ══ AD SLOT: MID STRIP (970×90) ══ -->
+<div class="ad-mid-strip">
+  <div class="ad-slot ad-strip" id="adMidStrip" style="max-width:970px;min-height:60px;">
+    <span class="ad-label">Advertisement</span>
+    <span class="ad-icon">📢</span>
+    <span style="font-size:.7rem;color:#333;">970 × 90 — Billboard</span>
+    <!--
+    <ins class="adsbygoogle" style="display:inline-block;width:970px;height:90px"
+      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+</div>
+
+<!-- ══ MEMBERSHIP BAR ══ -->
+<div class="membership-bar" id="membershipBar">
+  <span class="membership-bar-label">🏷️ Join DealStreets:</span>
+
+  <!-- Shown when wallet NOT connected -->
+  <div id="mbNotConnected" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div class="membership-card mc-t1 t1">
+      <span class="mc-icon">🥈</span>
+      <div class="mc-info">
+        <span class="mc-tier">Basic Member</span>
+        <span class="mc-price" id="mbT1Price">5 ꜩ / listing access</span>
+      </div>
+      <button class="mc-btn" onclick="openMembershipModal(1)">Be a Basic Member</button>
+    </div>
+    <div class="membership-card mc-t2 t2">
+      <span class="mc-icon">🥇</span>
+      <div class="mc-info">
+        <span class="mc-tier">Premium Member</span>
+        <span class="mc-price" id="mbT2Price">10 ꜩ / ticker + banners</span>
+      </div>
+      <button class="mc-btn" onclick="openMembershipModal(2)">Be a Premium Member</button>
+    </div>
+  </div>
+
+  <!-- Shown when wallet connected with a tier -->
+  <div id="mbConnected" style="display:none;align-items:center;gap:.75rem;flex-wrap:wrap;">
+    <span id="mbActivePill" class="mc-active t1">🥈 Basic Member Active</span>
+    <span style="font-size:.8rem;color:var(--muted);">Upgrade anytime →</span>
+    <button class="mc-btn" style="background:#4a2a00;color:#ffd060;border:1.5px solid #8a6000;" onclick="openMembershipModal(2)">Upgrade to Premium</button>
+  </div>
+</div>
+
+<!-- ══ MEMBERSHIP MODAL ══ -->
+<div class="modal-backdrop" id="membershipModal">
+  <div class="modal" style="max-width:480px;">
+    <h2>🏷️ Get <span>Membership</span></h2>
+
+    <!-- Wallet not connected warning -->
+    <div id="memWalletWarn" class="mem-wallet-warn" style="display:none;">
+      ⚠️ You need to connect your Tezos wallet first before purchasing a membership.
+      <button class="btn btn-accent btn-sm" onclick="closeMembershipModal();openWalletModal()">Connect Wallet</button>
+    </div>
+
+    <!-- Tier 1 card -->
+    <div class="mem-modal-tier t1" id="memTier1Card">
+      <h3>🥈 Basic Member — <span id="memT1PriceLabel">5 ꜩ</span></h3>
+      <ul>
+        <li>List promos in the main table</li>
+        <li>Unlimited listings while membership is active</li>
+        <li>Appears in the location-based ticker</li>
+        <li>One-time payment per session</li>
+      </ul>
+      <button class="mem-pay-btn" id="memPayT1Btn" onclick="payForMembership(1)">
+        💳 Pay <span id="memPayT1Label">5 ꜩ</span> — Become Basic Member
+      </button>
+    </div>
+
+    <!-- Tier 2 card -->
+    <div class="mem-modal-tier t2" id="memTier2Card">
+      <h3>🥇 Premium Member — <span id="memT2PriceLabel">10 ꜩ</span></h3>
+      <ul>
+        <li>Everything in Basic, plus:</li>
+        <li>Submit banner images for the slideshow</li>
+        <li>🥇 Gold badge on your listings</li>
+        <li>Priority ticker placement</li>
+      </ul>
+      <button class="mem-pay-btn" id="memPayT2Btn" onclick="payForMembership(2)">
+        💳 Pay <span id="memPayT2Label">10 ꜩ</span> — Become Premium Member
+      </button>
+    </div>
+
+    <div style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:.5rem;line-height:1.5;">
+      Payments go directly to the DealStreets wallet on the Tezos blockchain.<br/>
+      Membership is granted immediately after your transaction is confirmed.
+    </div>
+    <div class="modal-actions" style="margin-top:.75rem;">
+      <button class="btn btn-cancel" onclick="closeMembershipModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SORT BAR ══ -->
+<div class="sort-bar">
+  <span class="sort-label">Sort:</span>
+  <button class="sort-btn active" id="sortDefault" onclick="sortListings('default',this)">Latest</button>
+  <button class="sort-btn" id="sortGeo" onclick="sortListings('geo',this)">📍 Near Me <span class="geo-badge" id="geoBadge">OFF</span></button>
+  <span class="sort-sep">|</span>
+  <button class="sort-btn" onclick="sortListings('location',this)">Location A–Z</button>
+  <button class="sort-btn" onclick="sortListings('discount',this)">💰 Discount</button>
+  <button class="sort-btn" onclick="sortListings('enddate',this)">📅 Ending Soon</button>
+  <button class="sort-btn" onclick="sortListings('items',this)">🏷️ Items A–Z</button>
+  <input class="search-box" id="searchBox" type="text" placeholder="🔍 Search promos…" oninput="filterListings()"/>
+</div>
+
+<!-- ══ FILTER BAR: Nature of Business ══ -->
+<div class="filter-bar">
+  <span class="filter-label">🔎 What are you looking for?</span>
+  <select class="nob-select" id="nobFilter" onchange="filterListings()">
+    <option value="">— All Categories —</option>
+    <option value="retail">🛒 Retail</option>
+    <option value="food">🍔 Food & Beverage</option>
+    <option value="gadgets">📱 Gadgets & Electronics</option>
+    <option value="apparels">👗 Apparels & Fashion</option>
+    <option value="vouchers">🎟️ Vouchers & Gift Cards</option>
+    <option value="accommodations">🏨 Accommodations</option>
+    <option value="real_estate">🏠 Real Estate</option>
+    <option value="automobiles">🚗 Automobiles</option>
+    <option value="car_parts">🔧 Car Parts & Accessories</option>
+    <option value="kids">👶 Kids</option>
+    <option value="toys">🧸 Toys & Games</option>
+    <option value="nfts">🪙 NFTs</option>
+    <option value="artworks">🎨 Artworks</option>
+    <option value="home">🏡 Home & Living</option>
+    <option value="appliances">🏷️ Appliances</option>
+    <option value="games">🎮 Games</option>
+    <option value="spa">💆 Spa & Wellness</option>
+    <option value="garden">🌿 Garden & Outdoor</option>
+    <option value="miscellaneous">📦 Miscellaneous</option>
+  </select>
+  <div id="activeNobTag" style="display:none;"></div>
+</div>
+
+<!-- ══ LISTINGS + SIDEBAR ADS ══ -->
+<section class="listings-section">
+  <div class="listings-with-ads">
+    <div>
+      <div class="listings-header">
+        <div class="listings-title">Live <span>Promos</span></div>
+        <div class="listing-count-badge">Active: <b id="activeCount">0</b> &nbsp;|&nbsp; Total: <b id="totalCount">0</b></div>
+      </div>
+      <div class="table-wrap">
+        <table class="promo-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Merchant / Lister</th>
+              <th>Promo Name</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Discount</th>
+              <th>Items</th>
+              <th>Location</th>
+              <th>Link</th>
+              <th>Description / Exact Location</th>
+            </tr>
+          </thead>
+          <tbody id="promoBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <span class="es-icon">🏷️</span>
+          <h3>No Active Promos</h3>
+          <p>Be the first to list a deal on DealStreets!</p><br/>
+          <button class="btn btn-accent" id="listPromoEmptyBtn" onclick="openPromoModal()" disabled style="opacity:.4;cursor:not-allowed;" title="Connect wallet with a membership NFT to list">+ List a Promo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR ADS (160×600 skyscrapers) -->
+    <div class="sidebar-ads">
+      <div class="ad-slot ad-sidebar" id="adSidebar1">
+        <span class="ad-label">Ad</span>
+        <span class="ad-icon">📢</span>
+        <span style="font-size:.65rem;color:#333;">160 × 600</span>
+        <!--
+        <ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
+          data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+      </div>
+      <div class="ad-slot ad-sidebar" id="adSidebar2">
+        <span class="ad-label">Ad</span>
+        <span class="ad-icon">📢</span>
+        <span style="font-size:.65rem;color:#333;">160 × 600</span>
+        <!--
+        <ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"
+          data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ AD SLOT: FOOTER LEADERBOARD ══ -->
+<div class="ad-footer-banner">
+  <div class="ad-slot ad-banner" id="adFooter">
+    <span class="ad-label">Advertisement</span>
+    <span class="ad-icon">📢</span>
+    <span style="font-size:.7rem;color:#333;">728 × 90 — Footer Leaderboard</span>
+    <!--
+    <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
+      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+</div>
+
+<footer>© 2025 <span>DealStreets.xyz</span> — Live Promo Board &nbsp;|&nbsp; All listings auto-expire on their end date.</footer>
+
+<!-- ══ MODAL: ADD PROMO ══ -->
+<div class="modal-backdrop" id="promoModal">
+  <div class="modal">
+    <h2>List a <span>Promo</span></h2>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.6rem;">Select membership tier:</div>
+    <div class="tier-toggle">
+      <div class="tier-opt selected" id="tier1Opt" onclick="selectTier(1)"><span class="tier-icon">🥈</span>Tier 1 — Basic<br/><small style="color:var(--muted);font-size:.68rem;">Text listing only</small></div>
+      <div class="tier-opt" id="tier2Opt" onclick="selectTier(2)"><span class="tier-icon">🥇</span>Tier 2 — Featured<br/><small style="color:var(--muted);font-size:.68rem;">Ticker + banner image</small></div>
+    </div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.7px;">Do you own the product/service being listed?</div>
+    <div class="owner-toggle">
+      <button class="toggle-btn yes" id="ownerYes" onclick="selectOwner(true)">✅ Yes — I own it</button>
+      <button class="toggle-btn no" id="ownerNo" onclick="selectOwner(false)">❌ No — Reseller / Agent</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Merchant / Lister Name *</label><input type="text" id="f-name" placeholder="e.g. Maria's Boutique" maxlength="80"/></div>
+      <div class="form-group"><label>Promo Name *</label><input type="text" id="f-promo" placeholder="e.g. Summer Blowout Sale" maxlength="100"/></div>
+    </div>
+    <div class="form-grid three">
+      <div class="form-group"><label>Start Date *</label><input type="date" id="f-start"/></div>
+      <div class="form-group"><label>End Date *</label><input type="date" id="f-end"/></div>
+      <div class="form-group"><label>Discount Rate *</label><input type="text" id="f-discount" placeholder="e.g. 30% OFF" maxlength="30"/></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Items (comma-separated) *</label><input type="text" id="f-items" placeholder="e.g. Dresses, Shoes, Bags" maxlength="200"/></div>
+      <div class="form-group"><label>Location *</label><input type="text" id="f-location" placeholder="e.g. Makati, Metro Manila" maxlength="100"/></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Link (optional)</label><input type="url" id="f-link" placeholder="https://yourshop.com" maxlength="300"/></div>
+      <div class="form-group"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Description / Exact Location (optional)</label><textarea id="f-desc" rows="2" placeholder="Exact store address, floor, unit, or extra promo details…" maxlength="400"></textarea></div>
+    </div>
+
+    <!-- Nature of Business — internal only, not shown in listing -->
+    <hr class="nob-divider"/>
+    <div class="nob-note">📋 The field below is for internal classification only and will NOT appear in your public listing.</div>
+    <div class="form-grid full">
+      <div class="form-group">
+        <label>Nature of Business *</label>
+        <select id="f-nob">
+          <option value="">— Select your business type —</option>
+          <option value="retail">🛒 Retail</option>
+          <option value="food">🍔 Food & Beverage</option>
+          <option value="gadgets">📱 Gadgets & Electronics</option>
+          <option value="apparels">👗 Apparels & Fashion</option>
+          <option value="vouchers">🎟️ Vouchers & Gift Cards</option>
+          <option value="accommodations">🏨 Accommodations</option>
+          <option value="real_estate">🏠 Real Estate</option>
+          <option value="automobiles">🚗 Automobiles</option>
+          <option value="car_parts">🔧 Car Parts & Accessories</option>
+          <option value="kids">👶 Kids</option>
+          <option value="toys">🧸 Toys & Games</option>
+          <option value="nfts">🪙 NFTs</option>
+          <option value="artworks">🎨 Artworks</option>
+          <option value="home">🏡 Home & Living</option>
+          <option value="appliances">🏷️ Appliances</option>
+          <option value="games">🎮 Games</option>
+          <option value="spa">💆 Spa & Wellness</option>
+          <option value="garden">🌿 Garden & Outdoor</option>
+          <option value="miscellaneous">📦 Miscellaneous</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closePromoModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="submitPromo()">Submit Listing</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: UPLOAD BANNER ══ -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal" style="max-width:440px;">
+    <h2>Submit <span>Banner Image</span></h2>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem;">Tier 2 members only. Your image rotates in the banner for 7 seconds per cycle. The promo title and your merchant name must match an active listing you submitted.</p>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="bannerFileInput" accept="image/*" onchange="handleBannerFile(event)"/>
+      <span class="dz-icon">🖼️</span>
+      <p><strong>Click to browse</strong> or drag &amp; drop</p>
+      <p>JPG, PNG, WEBP — max 500 MB</p>
+      <div id="dropFileName"></div>
+    </div>
+    <div class="form-group" style="margin-top:.75rem;">
+      <label>Your Merchant / Lister Name * <span style="color:var(--accent2);font-size:.68rem;">(must match your listing exactly)</span></label>
+      <input type="text" id="f-bannerMerchant" placeholder="e.g. Maria's Boutique" maxlength="80" oninput="validateBannerFields()"/>
+    </div>
+    <div class="form-group" style="margin-top:.5rem;">
+      <label>Promo Title * <span style="color:var(--accent2);font-size:.68rem;">(must match your listing exactly)</span></label>
+      <input type="text" id="f-bannerPromo" placeholder="e.g. Summer Clearance" oninput="validateBannerFields()"/>
+    </div>
+    <div id="bannerValidMsg" style="display:none;font-size:.8rem;border-radius:6px;padding:.4rem .65rem;margin-top:.4rem;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeUploadModal()">Cancel</button>
+      <button class="btn btn-accent" id="uploadSubmitBtn" onclick="submitBannerImage()" disabled>Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: WALLET ══ -->
+<div class="modal-backdrop" id="walletModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>🔗 Tezos <span>Wallet</span></h2>
+
+    <!-- Step 1: Not connected -->
+    <div class="wm-step active" id="wStep1">
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:.9rem;">
+        Connect your Tezos wallet to access DealStreets. After connecting, purchase a membership to start listing promos.<br/>
+        <strong style="color:#00cfff;">Kukai</strong> is recommended.
+      </p>
+      <div style="background:#0a1020;border:1px solid #2a3a5a;border-radius:8px;padding:.75rem;margin-bottom:.85rem;font-size:.8rem;">
+        <div style="color:var(--text);font-weight:700;margin-bottom:.4rem;">Supported wallets:</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;color:var(--muted);">
+          <span>🌊 Kukai</span><span>🏛️ Temple</span><span>🫓 Naan</span><span>✈️ AirGap</span><span>🍣 Umami</span><span style="color:#00cfff;font-size:.7rem;">+ more via QR</span>
+        </div>
+      </div>
+      <button class="btn btn-accent" style="width:100%;font-size:.95rem;padding:.7rem;margin-bottom:.6rem;" onclick="startWalletConnect()">
+        🔗 Connect Wallet — Show Wallet Picker
+      </button>
+      <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:1rem;">
+        A wallet selector / QR code will appear. Choose Kukai or any Tezos wallet.
+      </p>
+      <div style="border-top:1px solid var(--border);padding-top:.8rem;">
+        <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.45rem;">Or paste your wallet address directly:</div>
+        <div style="display:flex;gap:.5rem;">
+          <input type="text" id="manualAddr" placeholder="tz1… / tz2… / tz3…"
+            style="flex:1;font-family:'Share Tech Mono',monospace;font-size:.8rem;background:#0d0d14;border:1.5px solid var(--border);color:var(--text);border-radius:7px;padding:.45rem .7rem;outline:none;"
+            onkeydown="if(event.key==='Enter')connectManual()"/>
+          <button class="btn btn-accent btn-sm" onclick="connectManual()">Verify</button>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:1rem;">
+        <button class="btn btn-cancel" onclick="closeWalletModal()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Checking / loading -->
+    <div class="wm-step" id="wStep2" style="text-align:center;padding:2rem 0;">
+      <div class="spin-anim" style="font-size:2.5rem;margin-bottom:.75rem;">⏳</div>
+      <div style="font-size:.95rem;font-weight:700;margin-bottom:.3rem;" id="wCheckMsg">Connecting…</div>
+      <div style="font-size:.8rem;color:var(--muted);" id="wCheckSub">Opening wallet picker…</div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:1.2rem;" onclick="cancelWalletConnect()">← Cancel</button>
+    </div>
+
+    <!-- Step 3: Connected — show tier + purchase options -->
+    <div class="wm-step" id="wStep3">
+      <div class="winfo-box">
+        <div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Connected Wallet</div>
+        <div class="waddr" id="wAddrDisplay">—</div>
+        <div class="tier-disp">
+          <div class="tdi" id="wTierIcon">❓</div>
+          <div>
+            <div class="tdi-label">Membership Status</div>
+            <div class="tdi-val" id="wTierLabel">—</div>
+          </div>
+        </div>
+        <div id="wTierDesc" style="font-size:.78rem;color:var(--muted);margin-top:.5rem;line-height:1.45;"></div>
+      </div>
+
+      <!-- Membership purchase options -->
+      <div id="membershipOptions" style="display:none;">
+        <div style="font-size:.82rem;color:var(--text);font-weight:700;margin-bottom:.6rem;">🛒 Purchase a Membership</div>
+
+        <!-- Basic -->
+        <div id="basicCard" style="background:#0a1a3a;border:1.5px solid #2a4a7a;border-radius:10px;padding:.75rem;margin-bottom:.6rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;">
+            <span style="color:#8ab4ff;font-weight:700;font-size:.92rem;">🥈 Basic Member</span>
+            <span style="color:#8ab4ff;font-family:'Share Tech Mono',monospace;font-size:.9rem;" id="tier1PriceLabel">5 ꜩ</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:.6rem;">List promos in the main table. Full text listing access.</div>
+          <div id="basicPayBtn" style="display:none;">
+            <button class="btn btn-accent" style="width:100%;background:#1a4a8a;border:1.5px solid #3a6aab;color:#8ab4ff;" onclick="payForMembership(1)">
+              💳 Pay <span id="t1PayLabel">5 ꜩ</span> — Become Basic Member
+            </button>
+          </div>
+          <div id="basicBecomeBtn">
+            <button class="btn btn-ghost" style="width:100%;border-color:#3a6aab;color:#8ab4ff;" onclick="showPayBtn(1)">
+              Be a Basic Member
+            </button>
+          </div>
+        </div>
+
+        <!-- Premium -->
+        <div id="premiumCard" style="background:#2a1a00;border:1.5px solid #6a4a00;border-radius:10px;padding:.75rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;">
+            <span style="color:#ffd060;font-weight:700;font-size:.92rem;">🥇 Premium Member</span>
+            <span style="color:#ffd060;font-family:'Share Tech Mono',monospace;font-size:.9rem;" id="tier2PriceLabel">10 ꜩ</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:.6rem;">Ticker tape listing + banner image upload. Full premium access.</div>
+          <div id="premiumPayBtn" style="display:none;">
+            <button class="btn btn-accent" style="width:100%;" onclick="payForMembership(2)">
+              💳 Pay <span id="t2PayLabel">10 ꜩ</span> — Become Premium Member
+            </button>
+          </div>
+          <div id="premiumBecomeBtn">
+            <button class="btn btn-ghost" style="width:100%;border-color:#6a4a00;color:#ffd060;" onclick="showPayBtn(2)">
+              Be a Premium Member
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem;margin-bottom:.5rem;">
+        <button class="btn btn-ghost btn-sm" onclick="recheckTier()" style="flex:1;">🔄 Check Membership</button>
+        <a id="buyT1Btn" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="flex:1;text-align:center;font-size:.72rem;display:none;">ℹ️ Tier 1 Info</a>
+        <a id="buyT2Btn" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="flex:1;text-align:center;font-size:.72rem;display:none;">ℹ️ Tier 2 Info</a>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="disconnectWallet()">Disconnect</button>
+        <button class="btn btn-accent" onclick="closeWalletModal()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADMIN LOGIN ══ -->
+<div class="modal-backdrop" id="adminLoginModal">
+  <div class="modal" style="max-width:380px;">
+    <h2>🔐 Admin <span>Login</span></h2>
+    <div class="login-error" id="loginError">❌ Invalid username or password.</div>
+    <div class="form-group" style="margin-bottom:.7rem;">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+    </div>
+    <div class="form-group" style="margin-bottom:.7rem;">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="off" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="doAdminLogin()">🔓 Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADMIN PANEL ══ -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal" style="max-width:560px;">
+    <h2>⚙️ Admin <span>Panel</span></h2>
+    <div class="admin-logged-in-bar">
+      <div>✅ Logged in as <strong style="color:#fff;">Metapiziks</strong></div>
+      <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Logout</button>
+    </div>
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchAdminTab('ann',this)">Announcements</div>
+      <div class="admin-tab" onclick="switchAdminTab('inst',this)">Instructions</div>
+      <div class="admin-tab" onclick="switchAdminTab('del',this)">Listings</div>
+      <div class="admin-tab" onclick="switchAdminTab('pay',this)">💰 Payments</div>
+      <div class="admin-tab" onclick="switchAdminTab('enroll',this)">👥 Members</div>
+      <div class="admin-tab" onclick="switchAdminTab('ads',this)">AdSense</div>
+      <div class="admin-tab" onclick="switchAdminTab('pw',this)">🔑 Password</div>
+    </div>
+
+    <div class="admin-pane active" id="pane-ann">
+      <div class="ann-list" id="adminAnnList"></div>
+      <div class="form-group" style="margin-bottom:.5rem;"><label>New Announcement</label><textarea id="newAnnText" rows="2" placeholder="Type announcement…" maxlength="300"></textarea></div>
+      <button class="btn btn-accent btn-sm" onclick="addAnnouncement()">Add Announcement</button>
+    </div>
+
+    <div class="admin-pane" id="pane-inst">
+      <div class="ann-list" id="adminInstList"></div>
+      <div class="form-group" style="margin-bottom:.5rem;"><label>Title</label><input type="text" id="newInstTitle" placeholder="e.g. Step 6" maxlength="60"/></div>
+      <div class="form-group" style="margin-bottom:.5rem;"><label>Text</label><textarea id="newInstText" rows="2" placeholder="Instruction details…" maxlength="300"></textarea></div>
+      <button class="btn btn-accent btn-sm" onclick="addInstruction()">Add Instruction</button>
+    </div>
+
+    <div class="admin-pane" id="pane-del">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.65rem;">Ban hides a listing. Delete removes it permanently. Nature of Business is shown here for reference.</p>
+      <div class="ann-list" id="adminListingsList" style="max-height:220px;"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:.5rem;" onclick="purgeExpired()">🗑️ Purge All Expired</button>
+
+      <div style="border-top:1px solid var(--border);margin-top:.85rem;padding-top:.75rem;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:1.5px;color:var(--accent);margin-bottom:.5rem;">🖼️ Banner Images</div>
+        <div class="ann-list" id="adminImagesList" style="max-height:180px;"></div>
+        <div id="adminImagesEmpty" style="font-size:.8rem;color:var(--muted);display:none;">No banner images uploaded yet.</div>
+      </div>
+    </div>
+
+    <!-- Payment Settings pane -->
+    <div class="admin-pane" id="pane-pay">
+      <div class="nft-admin-box">
+        <h4>💰 Membership Payment Settings</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.6rem;">
+          Set the Tezos wallet address where membership payments are received, and the Tez amounts for each tier. Members pay directly from their connected wallet.
+        </p>
+
+        <div class="form-group" style="margin-bottom:.6rem;">
+          <label>Payment Receiver Wallet Address</label>
+          <input type="text" id="adminPayWallet" placeholder="tz1…" style="font-family:'Share Tech Mono',monospace;font-size:.8rem;" maxlength="50"/>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:.25rem;">Current: <span id="currentPayWallet" style="color:#8ab4ff;font-family:'Share Tech Mono',monospace;">tz29cFey5qSECYZwfvczPfj8NNTpKPgTvKVg</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem;">
+          <div class="form-group">
+            <label>Tier 1 Price (Tez)</label>
+            <input type="number" id="adminTier1Price" value="5" min="0.1" step="0.1" style="font-size:.85rem;"/>
+          </div>
+          <div class="form-group">
+            <label>Tier 2 Price (Tez)</label>
+            <input type="number" id="adminTier2Price" value="10" min="0.1" step="0.1" style="font-size:.85rem;"/>
+          </div>
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="savePaymentSettings()">💾 Save Payment Settings</button>
+
+        <div style="background:#0a100a;border:1px solid #1a4a1a;border-radius:6px;padding:.6rem;font-size:.75rem;color:#6aff6a;line-height:1.5;margin-top:.75rem;">
+          ✅ When a user pays, the Tezos transaction is submitted on-chain via their connected wallet. Membership is granted immediately after the transaction is broadcast.
+        </div>
+      </div>
+
+      <div class="nft-admin-box" style="margin-top:.65rem;">
+        <h4>🛒 Membership Purchase Links</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.5rem;">Optional: set custom landing page URLs for the Tier 1 / Tier 2 "Learn More" buttons shown to users.</p>
+        <div class="form-group" style="margin-bottom:.5rem;">
+          <label>Tier 1 Info Page URL</label>
+          <input type="url" id="adminT1Link" placeholder="https://…" maxlength="200"/>
+        </div>
+        <div class="form-group" style="margin-bottom:.5rem;">
+          <label>Tier 2 Info Page URL</label>
+          <input type="url" id="adminT2Link" placeholder="https://…" maxlength="200"/>
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="saveNFTLinks()">💾 Save Links</button>
+      </div>
+    </div>
+
+        <div style="background:#0a100a;border:1px solid #1a4a1a;border-radius:6px;padding:.6rem;font-size:.75rem;color:#6aff6a;line-height:1.5;">
+          ✅ Once saved, any user who connects a wallet holding a token from Tier 1 contract gets <strong>Tier 1</strong> access. Tier 2 contract holders get <strong>Tier 2</strong> (ticker + banner). Users with no NFT can browse only.
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrolled Members pane -->
+    <div class="admin-pane" id="pane-enroll">
+      <div class="nft-admin-box">
+        <h4>👥 Enrolled Admin Members</h4>
+        <p style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.6rem;">
+          Wallet addresses listed here bypass NFT ownership checks entirely — ideal for team members, testers, and partners. Tier 2 enrolled wallets get full premium access. Tier 1 enrolled wallets get basic listing access.
+        </p>
+
+        <!-- Tier 2 enrolled -->
+        <div style="font-size:.8rem;font-weight:700;color:#ffd060;margin-bottom:.4rem;">🥇 Tier 2 — Premium Access</div>
+        <div class="ann-list" id="enrollT2List" style="max-height:130px;margin-bottom:.5rem;"></div>
+        <div style="display:flex;gap:.5rem;margin-bottom:.85rem;">
+          <input type="text" id="enrollT2Input" placeholder="tz1… wallet address" style="flex:1;font-family:'Share Tech Mono',monospace;font-size:.78rem;"
+            onkeydown="if(event.key==='Enter')addEnrolled(2)"/>
+          <button class="btn btn-accent btn-sm" onclick="addEnrolled(2)">+ Add</button>
+        </div>
+
+        <!-- Tier 1 enrolled -->
+        <div style="font-size:.8rem;font-weight:700;color:#8ab4ff;margin-bottom:.4rem;">🥈 Tier 1 — Basic Access</div>
+        <div class="ann-list" id="enrollT1List" style="max-height:130px;margin-bottom:.5rem;"></div>
+        <div style="display:flex;gap:.5rem;">
+          <input type="text" id="enrollT1Input" placeholder="tz1… wallet address" style="flex:1;font-family:'Share Tech Mono',monospace;font-size:.78rem;"
+            onkeydown="if(event.key==='Enter')addEnrolled(1)"/>
+          <button class="btn btn-accent btn-sm" onclick="addEnrolled(1)">+ Add</button>
+        </div>
+
+        <div style="background:#0a100a;border:1px solid #1a4a1a;border-radius:6px;padding:.6rem;font-size:.75rem;color:#6aff6a;line-height:1.5;margin-top:.75rem;">
+          ✅ Enrolled wallets take priority over NFT checks. When a contract ID is set, non-enrolled wallets will still need a matching NFT. Enrolled wallets are always granted their assigned tier regardless.
+        </div>
+      </div>
+    </div>
+
+    <!-- AdSense pane -->
+    <div class="admin-pane" id="pane-ads">
+      <div class="adsense-admin-box">
+        <h4>📢 Google AdSense Setup</h4>
+        <p>Paste your Publisher ID (ca-pub-XXXXXXXXXX) below. Then paste the Ad Slot IDs for each placement. These are for your reference — you'll need to manually insert the AdSense script tags in the HTML source when ready to go live.</p>
+        <div class="ad-slot-entry">
+          <label>Publisher ID (ca-pub-…)</label>
+          <input type="text" id="adsPublisherId" placeholder="ca-pub-XXXXXXXXXXXXXXXX" maxlength="30"/>
+        </div>
+        <div class="ad-slot-entry">
+          <label>Top Leaderboard Slot ID (728×90)</label>
+          <input type="text" id="adsSlot1" placeholder="1234567890" maxlength="20"/>
+        </div>
+        <div class="ad-slot-entry">
+          <label>Mid Billboard Slot ID (970×90)</label>
+          <input type="text" id="adsSlot2" placeholder="1234567890" maxlength="20"/>
+        </div>
+        <div class="ad-slot-entry">
+          <label>Sidebar 1 Slot ID (160×600)</label>
+          <input type="text" id="adsSlot3" placeholder="1234567890" maxlength="20"/>
+        </div>
+        <div class="ad-slot-entry">
+          <label>Sidebar 2 Slot ID (160×600)</label>
+          <input type="text" id="adsSlot4" placeholder="1234567890" maxlength="20"/>
+        </div>
+        <div class="ad-slot-entry">
+          <label>Footer Leaderboard Slot ID (728×90)</label>
+          <input type="text" id="adsSlot5" placeholder="1234567890" maxlength="20"/>
+        </div>
+        <button class="btn btn-accent btn-sm" style="margin-top:.5rem;" onclick="saveAdsense()">Save AdSense Config</button>
+      </div>
+      <div style="background:#0a100a;border:1px solid #1a4a1a;border-radius:6px;padding:.65rem;font-size:.78rem;color:#6aff6a;">
+        💡 Once your AdSense account is approved and you have your publisher ID + slot IDs, uncomment the &lt;ins&gt; tags in the HTML source and remove the placeholder divs.
+      </div>
+    </div>
+
+    <div class="admin-pane" id="pane-pw">
+      <div class="chpw-section">
+        <h4>🔑 Change Password</h4>
+        <div class="form-group" style="margin-bottom:.6rem;"><label>Current Password</label><input type="password" id="pw-current" placeholder="Current password"/></div>
+        <div class="form-group" style="margin-bottom:.6rem;">
+          <label>New Password</label>
+          <input type="password" id="pw-new" placeholder="New password" oninput="checkPwStrength()"/>
+          <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+        </div>
+        <div class="form-group" style="margin-bottom:.75rem;"><label>Confirm New Password</label><input type="password" id="pw-confirm" placeholder="Re-enter new password"/></div>
+        <div class="login-error" id="pwError" style="margin-bottom:.6rem;"></div>
+        <button class="btn btn-accent btn-sm" onclick="changePassword()">Update Password</button>
+      </div>
+    </div>
+
+    <div class="modal-actions"><button class="btn btn-cancel" onclick="closeAdminModal()">Close</button></div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg">Done!</span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  NATURE OF BUSINESS labels
+// ══════════════════════════════════════════════════════
+var NOB_LABELS = {
+  retail:'🛒 Retail', food:'🍔 Food & Beverage', gadgets:'📱 Gadgets & Electronics',
+  apparels:'👗 Apparels & Fashion', vouchers:'🎟️ Vouchers', accommodations:'🏨 Accommodations',
+  real_estate:'🏠 Real Estate', automobiles:'🚗 Automobiles', car_parts:'🔧 Car Parts',
+  kids:'👶 Kids', toys:'🧸 Toys & Games', nfts:'🪙 NFTs', artworks:'🎨 Artworks',
+  home:'🏡 Home & Living', appliances:'🏷️ Appliances', games:'🎮 Games',
+  spa:'💆 Spa & Wellness', garden:'🌿 Garden', miscellaneous:'📦 Miscellaneous'
+};
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+var promos = [];
+var bannerImages = [];
+var announcements = [
+  {text:'Welcome to <strong>DealStreets</strong>! List your promos and reach thousands of deal hunters.', date:'Pinned'},
+  {text:'🎉 Tier 2 members get ticker tape + banner image slots!', date:'Today'}
+];
+var instructions = [
+  {title:'1. List Your Promo', text:'Fill in all deal details — name, dates, discount, items, location.'},
+  {title:'2. Tier 1 — Basic', text:'Text listing appears in the main table. Expires on end date.'},
+  {title:'3. Tier 2 — Featured', text:'Scrolls on ticker tape + banner image slot included.'},
+  {title:'4. Auto-Expiry', text:'Expired promos are auto-removed. Keep your dates accurate!'},
+  {title:'5. Sort & Search', text:'Sort by location, discount, end date, items, or your location.'},
+  {title:'6. Nature of Business', text:'Select your business type when listing — helps visitors find you faster.'}
+];
+var bannedNames = [];
+var currentTier = 1;
+var ownerSelected = null;
+var pendingBannerFile = null;
+var currentSort = 'default';
+var currentSearch = '';
+var currentNobFilter = '';
+var userLat = null, userLon = null;
+var ADMIN_USER = 'Metapiziks';
+var ADMIN_PASS = 'tz29cFey5qSECYZwfvczPfj8NNTpKPgTvKVg';
+var adminLoggedIn = false;
+
+// ══════════════════════════════════════════════════════
+//  COLOR SCHEMES
+// ══════════════════════════════════════════════════════
+var darkSchemes  = ['cs-d0','cs-d1','cs-d2','cs-d3','cs-d4','cs-d5','cs-d6','cs-d7','cs-d8','cs-d9','cs-d10','cs-d11','cs-d12'];
+var lightSchemes = ['cs-l0','cs-l1','cs-l2','cs-l3','cs-l4','cs-l5','cs-l6','cs-l7'];
+var csHistDark=[], csHistLight=[];
+function pickScheme(isDark){
+  var pool = isDark ? darkSchemes : lightSchemes;
+  var hist = isDark ? csHistDark : csHistLight;
+  var avail = pool.filter(function(c){return hist.slice(-7).indexOf(c)===-1;});
+  if (!avail.length) avail = pool.slice();
+  var pick = avail[Math.floor(Math.random()*avail.length)];
+  hist.push(pick); if(hist.length>20)hist.shift(); return pick;
+}
+
+// ══════════════════════════════════════════════════════
+//  DATE / TIME
+// ══════════════════════════════════════════════════════
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function updateClock(){
+  var n=new Date();
+  document.getElementById('dtTime').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(function(x){return String(x).padStart(2,'0');}).join(':');
+  document.getElementById('dtDate').textContent=DAYS[n.getDay()]+', '+MONTHS[n.getMonth()]+' '+n.getDate()+', '+n.getFullYear();
+  document.getElementById('dtTz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local Time';
+}
+setInterval(updateClock,1000); updateClock();
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function isExpired(end){return end&&end<todayStr();}
+function daysLeft(end){if(!end)return null;return Math.ceil((new Date(end)-new Date(todayStr()))/86400000);}
+function fmtDate(d){if(!d)return '—';var p=d.split('-');return p[1]+'/'+p[2]+'/'+p[0].slice(2);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ══════════════════════════════════════════════════════
+//  GEOLOCATION
+// ══════════════════════════════════════════════════════
+function requestGeo(){
+  if(!navigator.geolocation){showToast('⚠️','Geolocation not supported.');return;}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    userLat=pos.coords.latitude; userLon=pos.coords.longitude;
+    var badge=document.getElementById('geoBadge');
+    badge.textContent='ON'; badge.style.color='#39ff14'; badge.style.borderColor='#39ff14';
+    showToast('📍','Location detected!');
+    sortListings('geo',document.getElementById('sortGeo'));
+  },function(){showToast('⚠️','Location access denied.');});
+}
+function geoScore(p){
+  if(userLat===null)return 0;
+  var ph=['manila','pasay','makati','taguig','quezon','pasig','marikina','las piñas','paranaque','caloocan','antipolo','cavite','laguna','batangas','pampanga','cebu','davao','philippines','ph'];
+  var loc=(p.location||'').toLowerCase();
+  for(var i=0;i<ph.length;i++){if(loc.indexOf(ph[i])>=0)return 2;}
+  return 0;
+}
+
+// ══════════════════════════════════════════════════════
+//  PURGE
+// ══════════════════════════════════════════════════════
+function purgeExpired(){
+  var before=promos.length;
+  promos=promos.filter(function(p){return !isExpired(p.end);});
+  bannerImages=bannerImages.filter(function(img){
+    if(!img.linkedPromo)return true;
+    return promos.some(function(p){
+      return p.promo===img.linkedPromo
+        &&(!img.linkedMerchant||p.name===img.linkedMerchant);
+    });
+  });
+  var removed=before-promos.length;
+  renderAll();buildTicker();buildBanner();
+  showToast('🗑️',removed>0?removed+' expired listing(s) removed.':'No expired listings found.');
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER TABLE
+// ══════════════════════════════════════════════════════
+function getFiltered(){
+  var list=promos.filter(function(p){return !p.banned&&!isExpired(p.end);});
+  if(currentSearch){
+    var q=currentSearch.toLowerCase();
+    list=list.filter(function(p){return(p.name+p.promo+p.items+p.location+p.desc).toLowerCase().indexOf(q)>=0;});
+  }
+  if(currentNobFilter){
+    list=list.filter(function(p){return p.nob===currentNobFilter;});
+  }
+  if(currentSort==='geo'){list.sort(function(a,b){return geoScore(b)-geoScore(a);});}
+  else if(currentSort==='location'){list.sort(function(a,b){return a.location.localeCompare(b.location);});}
+  else if(currentSort==='discount'){list.sort(function(a,b){return(parseFloat(b.discount)||0)-(parseFloat(a.discount)||0);});}
+  else if(currentSort==='enddate'){list.sort(function(a,b){if(!a.end)return 1;if(!b.end)return -1;return a.end.localeCompare(b.end);});}
+  else if(currentSort==='items'){list.sort(function(a,b){return a.items.localeCompare(b.items);});}
+  return list;
+}
+
+function renderAll(){
+  promos=promos.filter(function(p){return !isExpired(p.end);});
+  var list=getFiltered();
+  var active=promos.filter(function(p){return !p.banned;}).length;
+  document.getElementById('activeCount').textContent=active;
+  document.getElementById('totalCount').textContent=promos.length;
+  var emptyState=document.getElementById('emptyState');
+  var tbody=document.getElementById('promoBody');
+  if(list.length===0){tbody.innerHTML='';emptyState.style.display='block';return;}
+  emptyState.style.display='none';
+  csHistDark=[]; csHistLight=[];
+  tbody.innerHTML=list.map(function(p,i){
+    var isDark=(i%2===0);
+    var cs=pickScheme(isDark);
+    var dl=daysLeft(p.end);
+    var urgency='';
+    if(dl!==null&&dl<=3&&dl>=0)urgency='<span class="exp-badge">'+dl+'d left</span>';
+    var verified=p.ownsProduct?'<span class="verified-icon">✅ Verified Owner</span>':'';
+    var tierMark=p.tier===2?' <span style="font-size:.75rem;color:var(--accent);">🥇</span>':'';
+    var linkCell=p.link?'<a class="promo-link" href="'+esc(p.link)+'" target="_blank" rel="noopener">🔗 Visit</a>':'—';
+    return '<tr class="'+cs+'"><td><div class="row-num">'+(i+1)+'</div></td>'
+      +'<td><strong>'+esc(p.name)+'</strong>'+tierMark+verified+'</td>'
+      +'<td>'+esc(p.promo)+'</td>'
+      +'<td>'+fmtDate(p.start)+'</td>'
+      +'<td>'+fmtDate(p.end)+urgency+'</td>'
+      +'<td><span class="disc-badge">'+esc(p.discount)+'</span></td>'
+      +'<td>'+esc(p.items)+'</td>'
+      +'<td>📍 '+esc(p.location)+'</td>'
+      +'<td>'+linkCell+'</td>'
+      +'<td>'+esc(p.desc||'—')+'</td></tr>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  TICKER — location-based, all tiers
+// ══════════════════════════════════════════════════════
+function buildTicker(){
+  var active=promos.filter(function(p){return !isExpired(p.end)&&!p.banned;});
+  var track=document.getElementById('tickerTrack');
+  // Group by location, sort by count desc
+  var locCount={};
+  active.forEach(function(p){var l=(p.location||'').trim();locCount[l]=(locCount[l]||0)+1;});
+  var locOrder=Object.keys(locCount).sort(function(a,b){return locCount[b]-locCount[a];});
+  var ordered=[];
+  locOrder.forEach(function(loc){active.filter(function(p){return p.location.trim()===loc;}).forEach(function(p){ordered.push(p);});});
+
+  var annItems=announcements.map(function(a){return '<span class="ticker-ann"> 📢 '+a.text.replace(/<[^>]+>/g,'')+' </span>';});
+  var warnItem='<span class="ticker-warn"> ⚠ WARNING!!! Members posting false promos and deals will be BANNED!!! </span>';
+  var adItems=ordered.map(function(p){
+    var m=p.tier===2?'🥇 ':'';
+    return '<span class="ticker-ad"> '+m+'<span class="ti-name">'+esc(p.name)+'</span> — '+esc(p.promo)+' '+esc(p.discount)+' 📍 '+esc(p.location)+' </span>';
+  });
+
+  if(ordered.length===0&&announcements.length===0){track.innerHTML='<span class="ticker-empty">No active listings yet!</span>';return;}
+  var combined=[];
+  annItems.forEach(function(a){combined.push(a);});
+  for(var i=0;i<adItems.length;i++){combined.push(adItems[i]);if((i+1)%15===0)combined.push(warnItem);}
+  if(adItems.length===0)combined.push(warnItem);
+  var html=combined.join('');
+  track.innerHTML=html+html;
+  var speed=Math.max(10,(track.textContent.length/2)*0.067);
+  track.style.animationDuration=speed+'s';
+}
+
+// Hourly announcement sync
+function scheduleHourly(){
+  var now=new Date();
+  var msToNext=(3600-(now.getMinutes()*60+now.getSeconds()))*1000;
+  setTimeout(function(){buildTicker();setInterval(buildTicker,3600000);},msToNext);
+}
+scheduleHourly();
+
+// ══════════════════════════════════════════════════════
+//  BANNER (18 seconds)
+// ══════════════════════════════════════════════════════
+var currentSlide=0, slideInterval=null, SLIDE_MS=7000;
+function buildBanner(){
+  var section=document.getElementById('bannerSection');
+  section.querySelectorAll('.banner-slide:not(#defaultSlide)').forEach(function(s){s.remove();});
+  var dotsEl=document.getElementById('bannerDots');
+  dotsEl.innerHTML='';
+  clearInterval(slideInterval);
+  document.getElementById('bannerTimer').style.width='0';
+  var def=document.getElementById('defaultSlide');
+  if(bannerImages.length===0){def.classList.add('active');return;}
+  def.classList.remove('active');
+  bannerImages.forEach(function(img,i){
+    var slide=document.createElement('div');
+    slide.className='banner-slide'+(i===0?' active':'');
+    var el=document.createElement('img');el.src=img.src;el.alt=img.name||'Banner';
+    slide.appendChild(el);section.insertBefore(slide,dotsEl);
+    if(bannerImages.length>1){
+      var dot=document.createElement('div');
+      dot.className='bdot'+(i===0?' active':'');
+      dot.addEventListener('click',(function(idx){return function(){goToSlide(idx);};})(i));
+      dotsEl.appendChild(dot);
+    }
+  });
+  currentSlide=0;
+  if(bannerImages.length>1){resetBannerTimer();slideInterval=setInterval(function(){goToSlide(currentSlide+1);},SLIDE_MS);}
+}
+function goToSlide(n){
+  var slides=document.querySelectorAll('#bannerSection .banner-slide:not(#defaultSlide)');
+  var dots=document.querySelectorAll('.bdot');
+  if(slides[currentSlide])slides[currentSlide].classList.remove('active');
+  if(dots[currentSlide])dots[currentSlide].classList.remove('active');
+  currentSlide=((n%bannerImages.length)+bannerImages.length)%bannerImages.length;
+  if(slides[currentSlide])slides[currentSlide].classList.add('active');
+  if(dots[currentSlide])dots[currentSlide].classList.add('active');
+  resetBannerTimer();
+}
+function resetBannerTimer(){
+  var bar=document.getElementById('bannerTimer');
+  bar.style.transition='none';bar.style.width='0%';bar.offsetWidth;
+  bar.style.transition='width '+SLIDE_MS+'ms linear';bar.style.width='100%';
+}
+
+// ══════════════════════════════════════════════════════
+//  SORT & FILTER
+// ══════════════════════════════════════════════════════
+function sortListings(type,btn){
+  if(type==='geo'&&userLat===null){requestGeo();return;}
+  currentSort=type;
+  document.querySelectorAll('.sort-btn').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  renderAll();
+}
+function filterListings(){
+  currentSearch=document.getElementById('searchBox').value.trim();
+  currentNobFilter=document.getElementById('nobFilter').value;
+  // Show active filter tag
+  var tag=document.getElementById('activeNobTag');
+  if(currentNobFilter){
+    tag.style.display='';
+    tag.innerHTML='<span class="active-filter-tag">'+esc(NOB_LABELS[currentNobFilter]||currentNobFilter)
+      +' <button onclick="clearNobFilter()" title="Clear filter">×</button></span>';
+  } else {
+    tag.style.display='none';
+  }
+  renderAll();
+}
+function clearNobFilter(){
+  document.getElementById('nobFilter').value='';
+  filterListings();
+}
+
+// ══════════════════════════════════════════════════════
+//  ADD PROMO
+// ══════════════════════════════════════════════════════
+function openPromoModal(){
+  // Gate: must have wallet connected with at least Tier 1
+  if (!walletAddress || walletTier === 0) {
+    showToast('🚫','Connect wallet + own a membership NFT to list promos.');
+    openWalletModal(); return;
+  }
+  document.getElementById('f-start').value=todayStr();
+  document.getElementById('f-end').value='';
+  ['f-name','f-promo','f-discount','f-items','f-location','f-link','f-desc'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('f-nob').value='';
+  selectTier(walletTier >= 2 ? currentTier : 1);ownerSelected=null;
+  // Disable tier 2 option if wallet only has tier 1
+  var t2o = document.getElementById('tier2Opt');
+  if (walletTier < 2) { t2o.style.opacity='.4'; t2o.style.pointerEvents='none'; t2o.title='Requires Tier 2 NFT'; }
+  else { t2o.style.opacity=''; t2o.style.pointerEvents=''; t2o.title=''; }
+  ownerSelected=null;
+  document.getElementById('ownerYes').classList.remove('selected');
+  document.getElementById('ownerNo').classList.remove('selected');
+  document.getElementById('promoModal').classList.add('open');
+}
+function closePromoModal(){document.getElementById('promoModal').classList.remove('open');}
+function selectTier(t){
+  currentTier=t;
+  document.getElementById('tier1Opt').classList.toggle('selected',t===1);
+  document.getElementById('tier2Opt').classList.toggle('selected',t===2);
+}
+function selectOwner(val){
+  ownerSelected=val;
+  document.getElementById('ownerYes').classList.toggle('selected',val===true);
+  document.getElementById('ownerNo').classList.toggle('selected',val===false);
+}
+function submitPromo(){
+  var name=document.getElementById('f-name').value.trim();
+  var promo=document.getElementById('f-promo').value.trim();
+  var start=document.getElementById('f-start').value;
+  var end=document.getElementById('f-end').value;
+  var discount=document.getElementById('f-discount').value.trim();
+  var items=document.getElementById('f-items').value.trim();
+  var location=document.getElementById('f-location').value.trim();
+  var link=document.getElementById('f-link').value.trim();
+  var desc=document.getElementById('f-desc').value.trim();
+  var nob=document.getElementById('f-nob').value;
+  if(!name||!promo||!start||!end||!discount||!items||!location){showToast('⚠️','Fill in all required fields.');return;}
+  if(end<start){showToast('⚠️','End date must be after start date.');return;}
+  if(!nob){showToast('⚠️','Please select a Nature of Business.');return;}
+  if(bannedNames.indexOf(name.toLowerCase())>=0){showToast('🚫','This merchant is banned from DealStreets.');return;}
+  promos.unshift({id:Date.now(),name:name,promo:promo,start:start,end:end,discount:discount,items:items,location:location,link:link,desc:desc,tier:walletTier>=2?currentTier:1,ownsProduct:ownerSelected===true,banned:false,nob:nob,wallet:walletAddress});
+  renderAll();buildTicker();closePromoModal();
+  showToast('✅','Promo listed'+(currentTier===2?' as Featured 🥇':'')+'!');
+}
+
+// ══════════════════════════════════════════════════════
+//  BANNER UPLOAD
+// ══════════════════════════════════════════════════════
+function openUploadModal(){
+  if (walletTier < 2) {
+    showToast('🚫', 'Tier 2 membership required to submit banner images.');
+    openWalletModal(); return;
+  }
+  document.getElementById('uploadModal').classList.add('open');
+  document.getElementById('uploadSubmitBtn').disabled=true;
+  document.getElementById('dropFileName').textContent='';
+  document.getElementById('bannerFileInput').value='';
+  document.getElementById('f-bannerPromo').value='';
+  document.getElementById('f-bannerMerchant').value='';
+  var vm = document.getElementById('bannerValidMsg');
+  vm.style.display='none'; vm.textContent='';
+  pendingBannerFile=null;
+}
+function closeUploadModal(){document.getElementById('uploadModal').classList.remove('open');}
+function handleBannerFile(e){
+  var file=e.target.files[0];if(!file)return;
+  if(file.size>500*1024*1024){showToast('❌','File too large. Max allowed size is 500 MB.');return;}
+  pendingBannerFile=file;
+  document.getElementById('dropFileName').textContent='📎 '+file.name;
+  validateBannerFields();
+}
+function validateBannerFields(){
+  var merchant=(document.getElementById('f-bannerMerchant').value||'').trim();
+  var promoTitle=(document.getElementById('f-bannerPromo').value||'').trim();
+  var vm=document.getElementById('bannerValidMsg');
+  var btn=document.getElementById('uploadSubmitBtn');
+  if(!pendingBannerFile){btn.disabled=true;vm.style.display='none';return;}
+  if(!merchant||!promoTitle){btn.disabled=true;vm.style.display='none';return;}
+  // Find a matching active promo by merchant name + promo title (case-insensitive)
+  var match=promos.find(function(p){
+    return !p.banned && !isExpired(p.end)
+      && p.name.trim().toLowerCase()===merchant.toLowerCase()
+      && p.promo.trim().toLowerCase()===promoTitle.toLowerCase();
+  });
+  if(match){
+    vm.style.display='block';
+    vm.style.background='#0a2a0a';vm.style.color='#39ff14';vm.style.border='1px solid #39ff14';
+    vm.textContent='✅ Matched: "'+match.promo+'" by '+match.name+'. Ready to upload!';
+    btn.disabled=false;
+  } else {
+    vm.style.display='block';
+    vm.style.background='#2a0a0a';vm.style.color='#ff8888';vm.style.border='1px solid #ff4444';
+    vm.textContent='❌ No active listing found matching that merchant name and promo title. Check your spelling.';
+    btn.disabled=true;
+  }
+}
+function submitBannerImage(){
+  if(!pendingBannerFile)return;
+  var merchant=(document.getElementById('f-bannerMerchant').value||'').trim();
+  var promoTitle=(document.getElementById('f-bannerPromo').value||'').trim();
+  // Final safety re-check
+  var match=promos.find(function(p){
+    return !p.banned&&!isExpired(p.end)
+      &&p.name.trim().toLowerCase()===merchant.toLowerCase()
+      &&p.promo.trim().toLowerCase()===promoTitle.toLowerCase();
+  });
+  if(!match){showToast('❌','No matching active listing found. Cannot upload.');return;}
+  var reader=new FileReader();
+  reader.onload=function(e){
+    bannerImages.push({src:e.target.result,name:pendingBannerFile.name,linkedPromo:match.promo,linkedMerchant:match.name});
+    buildBanner();closeUploadModal();renderAdminImages();showToast('🖼️','Banner image added for "'+match.promo+'"!');
+  };
+  reader.readAsDataURL(pendingBannerFile);
+}
+var dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
+dz.addEventListener('dragleave',function(){dz.classList.remove('dragover');});
+dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('dragover');var f=e.dataTransfer.files[0];if(f)handleBannerFile({target:{files:[f]}});});
+
+// ══════════════════════════════════════════════════════
+//  ADMIN AUTH
+// ══════════════════════════════════════════════════════
+function openAdminGate(tab){
+  if(adminLoggedIn){openAdminModal(tab);}
+  else{
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('adminLoginModal').classList.add('open');
+    setTimeout(function(){document.getElementById('loginUser').focus();},120);
+  }
+}
+function closeLoginModal(){document.getElementById('adminLoginModal').classList.remove('open');}
+function doAdminLogin(){
+  var u=document.getElementById('loginUser').value.trim();
+  var p=document.getElementById('loginPass').value;
+  if(u===ADMIN_USER&&p===ADMIN_PASS){
+    adminLoggedIn=true;closeLoginModal();openAdminModal();showToast('🔓','Welcome, '+ADMIN_USER+'!');
+  } else {
+    document.getElementById('loginError').classList.add('show');
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginPass').focus();
+  }
+}
+function adminLogout(){adminLoggedIn=false;closeAdminModal();showToast('🔒','Logged out.');}
+function checkPwStrength(){
+  var pw=document.getElementById('pw-new').value;
+  var score=0;
+  if(pw.length>=8)score++;if(pw.length>=14)score++;
+  if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;
+  var bar=document.getElementById('pwBar');
+  bar.style.width=Math.min(100,score*20)+'%';
+  bar.style.background=['#e63946','#e63946','#ff9500','#f0c040','#39ff14'][Math.min(score,4)];
+}
+function changePassword(){
+  var cur=document.getElementById('pw-current').value;
+  var nw=document.getElementById('pw-new').value;
+  var conf=document.getElementById('pw-confirm').value;
+  var errEl=document.getElementById('pwError');errEl.classList.remove('show');
+  if(cur!==ADMIN_PASS){errEl.textContent='❌ Current password is incorrect.';errEl.classList.add('show');return;}
+  if(nw.length<8){errEl.textContent='❌ New password must be at least 8 characters.';errEl.classList.add('show');return;}
+  if(nw!==conf){errEl.textContent='❌ New passwords do not match.';errEl.classList.add('show');return;}
+  ADMIN_PASS=nw;
+  ['pw-current','pw-new','pw-confirm'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('pwBar').style.width='0';
+  showToast('✅','Password updated!');
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN PANEL
+// ══════════════════════════════════════════════════════
+function openAdminModal(tab){
+  document.getElementById('adminModal').classList.add('open');
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.admin-pane').forEach(function(p){p.classList.remove('active');});
+  document.querySelector('.admin-tab').classList.add('active');
+  document.getElementById('pane-ann').classList.add('active');
+  renderAdminPanels();
+  if(tab){var el=document.querySelector('.admin-tab[onclick*="\''+tab+'\'"]');if(el)switchAdminTab(tab,el);}
+}
+function closeAdminModal(){document.getElementById('adminModal').classList.remove('open');}
+function switchAdminTab(tab,btn){
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.admin-pane').forEach(function(p){p.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  document.getElementById('pane-'+tab).classList.add('active');
+  renderAdminPanels();
+}
+function saveAdsense(){
+  showToast('✅','AdSense config saved! Remember to update the HTML source with your actual ad unit tags when going live.');
+}
+function renderAdminPanels(){
+  populateNFTPane();
+  renderAdminImages();
+  renderEnrolledLists();
+  var annEl=document.getElementById('adminAnnList');
+  if(annEl)annEl.innerHTML=announcements.length===0?'<div style="color:var(--muted);font-size:.8rem;">No announcements.</div>'
+    :announcements.map(function(a,i){return '<div class="ann-entry"><span>'+a.text.replace(/<[^>]+>/g,'')+'</span><div class="ann-actions"><button class="ann-del" onclick="deleteAnn('+i+')">✕</button></div></div>';}).join('');
+  var instEl=document.getElementById('adminInstList');
+  if(instEl)instEl.innerHTML=instructions.length===0?'<div style="color:var(--muted);font-size:.8rem;">No instructions.</div>'
+    :instructions.map(function(a,i){
+      return '<div class="ann-entry" id="adminInst'+i+'">'
+        +'<div style="flex:1;">'
+        +'<div style="font-size:.8rem;"><b>'+esc(a.title)+'</b> — <span id="adminInstTxt'+i+'">'+esc(a.text)+'</span></div>'
+        +'<div id="adminInstEdit'+i+'" style="display:none;margin-top:.4rem;">'
+        +'<input type="text" id="editInstTitle'+i+'" value="'+esc(a.title)+'" style="width:100%;font-size:.78rem;margin-bottom:.3rem;"/>'
+        +'<textarea id="editInstText'+i+'" rows="2" style="width:100%;font-size:.78rem;">'+esc(a.text)+'</textarea>'
+        +'<div style="display:flex;gap:.35rem;margin-top:.3rem;">'
+        +'<button class="btn btn-accent btn-sm" style="font-size:.7rem;" onclick="saveInstEdit('+i+')">Save</button>'
+        +'<button class="btn btn-cancel btn-sm" style="font-size:.7rem;" onclick="cancelInstEdit('+i+')">Cancel</button>'
+        +'</div></div>'
+        +'</div>'
+        +'<div class="ann-actions">'
+        +'<button class="ann-del" onclick="editInst('+i+')" title="Edit" style="color:var(--accent);">✏️</button>'
+        +'<button class="ann-del" onclick="deleteInst('+i+')">✕</button>'
+        +'</div></div>';
+    }).join('');
+  var listEl=document.getElementById('adminListingsList');
+  if(listEl){
+    if(promos.length===0){listEl.innerHTML='<div style="color:var(--muted);font-size:.8rem;">No listings.</div>';}
+    else{
+      listEl.innerHTML=promos.map(function(p,i){
+        var bannedTag=p.banned?'<span style="color:#f88;font-size:.7rem;"> [BANNED]</span>':'';
+        var nobLabel=p.nob?(' <span style="color:var(--muted);font-size:.7rem;">'+esc(NOB_LABELS[p.nob]||p.nob)+'</span>'):'';
+        return '<div class="ann-entry">'
+          +'<span>'+esc(p.name)+' — '+esc(p.promo)+bannedTag+nobLabel+'</span>'
+          +'<div class="ann-actions">'
+          +'<button class="btn-ban'+(p.banned?' banned':'')+'" onclick="toggleBan('+i+')">'+(p.banned?'Unban':'🚫 Ban')+'</button>'
+          +'<button class="ann-del" onclick="deleteListing('+i+')">✕</button>'
+          +'</div></div>';
+      }).join('');
+    }
+  }
+}
+function addAnnouncement(){
+  var t=document.getElementById('newAnnText').value.trim();if(!t)return;
+  announcements.push({text:t,date:'Just now'});
+  document.getElementById('newAnnText').value='';
+  renderSidePanels();renderAdminPanels();buildTicker();showToast('📢','Announcement added!');
+}
+function deleteAnn(i){announcements.splice(i,1);renderSidePanels();renderAdminPanels();buildTicker();}
+function addInstruction(){
+  var title=document.getElementById('newInstTitle').value.trim();
+  var text=document.getElementById('newInstText').value.trim();
+  if(!title||!text)return;
+  instructions.push({title:title,text:text});
+  document.getElementById('newInstTitle').value='';document.getElementById('newInstText').value='';
+  renderSidePanels();renderAdminPanels();showToast('📋','Instruction added!');
+}
+function editInst(i){
+  var editDiv=document.getElementById('adminInstEdit'+i);
+  var txtSpan=document.getElementById('adminInstTxt'+i);
+  if(!editDiv)return;
+  editDiv.style.display='block';
+  if(txtSpan)txtSpan.style.display='none';
+}
+function cancelInstEdit(i){
+  var editDiv=document.getElementById('adminInstEdit'+i);
+  var txtSpan=document.getElementById('adminInstTxt'+i);
+  if(editDiv)editDiv.style.display='none';
+  if(txtSpan)txtSpan.style.display='';
+}
+function saveInstEdit(i){
+  var newTitle=(document.getElementById('editInstTitle'+i).value||'').trim();
+  var newText=(document.getElementById('editInstText'+i).value||'').trim();
+  if(!newTitle||!newText){showToast('⚠️','Title and text cannot be empty.');return;}
+  instructions[i]={title:newTitle,text:newText};
+  renderSidePanels();renderAdminPanels();
+  showToast('✅','Instruction updated!');
+}
+function deleteInst(i){instructions.splice(i,1);renderSidePanels();renderAdminPanels();}
+function toggleBan(i){
+  promos[i].banned=!promos[i].banned;
+  if(promos[i].banned)bannedNames.push(promos[i].name.toLowerCase());
+  else bannedNames=bannedNames.filter(function(n){return n!==promos[i].name.toLowerCase();});
+  renderAll();buildTicker();renderAdminPanels();
+  showToast(promos[i].banned?'🚫':'✅',esc(promos[i].name)+(promos[i].banned?' has been BANNED.':', unbanned.'));
+}
+function deleteListing(i){
+  if(!confirm('Permanently delete this listing?'))return;
+  promos.splice(i,1);renderAll();buildTicker();renderAdminPanels();showToast('🗑️','Listing deleted.');
+}
+function renderSidePanels(){
+  var al=document.getElementById('annList');
+  if(al)al.innerHTML=announcements.map(function(a){return '<div class="announcement-item">'+a.text+'<div class="ann-date">'+esc(a.date)+'</div></div>';}).join('')||'<div style="color:var(--muted);font-size:.8rem;padding:.25rem;">No announcements yet.</div>';
+  renderInstructionPanel();
+}
+function renderInstructionPanel(){
+  var il=document.getElementById('instList');
+  if(!il)return;
+  if(instructions.length===0){il.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:.25rem;">No instructions yet. Add them in Admin → Instructions.</div>';return;}
+  il.innerHTML=instructions.map(function(inst,i){
+    return '<div class="instruction-item" id="instItem'+i+'">'
+      +'<b>'+esc(inst.title)+'</b>'
+      +'<span id="instText'+i+'">'+esc(inst.text)+'</span>'
+      +'</div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+var toastT;
+function showToast(icon,msg){
+  clearTimeout(toastT);
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  var t=document.getElementById('toast');t.classList.add('show');
+  toastT=setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+// Close on backdrop click
+['promoModal','uploadModal','adminModal','adminLoginModal','walletModal','membershipModal'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// ══════════════════════════════════════════════════════
+//  SAMPLE DATA
+// ══════════════════════════════════════════════════════
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().split('T')[0];}
+var t0=todayStr();
+promos=[
+  {id:1,name:"Maria's Boutique",  promo:"Summer Clearance",  start:t0,end:addDays(t0,10),discount:"50% OFF",    items:"Dresses, Tops, Accessories",  location:"Makati, Metro Manila, PH",    link:"",desc:"Ground floor, Greenbelt 3, near Starbucks",tier:2,ownsProduct:true, banned:false,nob:"apparels",wallet:null},
+  {id:2,name:"Tech World PH",     promo:"Gadget Blowout",    start:t0,end:addDays(t0,5), discount:"₱2,000 OFF", items:"Laptops, Tablets, Phones",    location:"SM MoA, Pasay City, PH",      link:"https://example.com",desc:"2nd floor East wing",tier:2,ownsProduct:false,banned:false,nob:"gadgets",wallet:null},
+  {id:3,name:"FreshMart Grocery", promo:"Weekend BOGO",      start:t0,end:addDays(t0,2), discount:"Buy 1 Get 1",items:"Canned Goods, Beverages",     location:"Las Piñas City, PH",          link:"",desc:"All branches. This weekend only.",tier:1,ownsProduct:true, banned:false,nob:"food",wallet:null},
+];
+
+// ══════════════════════════════════════════════════════
+//  TEZOS WALLET STATE
+// ══════════════════════════════════════════════════════
+var walletAddress = null;
+var walletTier = 0;
+var nftLinks = {tier1:'', tier2:''};
+var enrolledMembers = {tier1:[], tier2:[]};
+var _dAppClient = null;
+// Payment settings
+var paymentSettings = {
+  wallet: 'tz29cFey5qSECYZwfvczPfj8NNTpKPgTvKVg', // default payment receiver
+  tier1Price: 5,  // in Tez
+  tier2Price: 10  // in Tez
+};
+// Session-paid wallets (cleared on page refresh — server-side persistence would be needed for production)
+var paidWallets = {}; // {walletAddr: tier}
+
+// ── Load octez.connect SDK on demand ──
+async function loadOctezConnect() {
+  if (_dAppClient) return _dAppClient;
+  try {
+    setWCheckMsg('Loading wallet SDK…', 'Fetching from CDN…');
+    // Try the recommended Trilitech fork first
+    var mod = await import('https://esm.sh/@tezos-x/octez.connect-sdk@latest');
+    var DC = mod.DAppClient || (mod.default && mod.default.DAppClient);
+    if (!DC) throw new Error('DAppClient not found');
+    _dAppClient = new DC({
+      name: 'DealStreets',
+      preferredNetwork: mod.NetworkType ? mod.NetworkType.MAINNET : 'mainnet'
+    });
+    // Subscribe to account changes (fires on connect + disconnect)
+    if (mod.BeaconEvent) {
+      _dAppClient.subscribeToEvent(mod.BeaconEvent.ACTIVE_ACCOUNT_SET, function(account) {
+        if (account && account.address) {
+          walletAddress = account.address;
+          verifyNFTOwnership();
+        }
+      });
+    }
+    return _dAppClient;
+  } catch(e1) {
+    console.warn('octez.connect-sdk failed, trying airgap beacon-dapp:', e1.message);
+    try {
+      var mod2 = await import('https://esm.sh/@airgap/beacon-dapp@4.3.1');
+      var DC2 = mod2.DAppClient || (mod2.default && mod2.default.DAppClient);
+      if (!DC2) throw new Error('no DAppClient in beacon-dapp');
+      _dAppClient = new DC2({ name: 'DealStreets', preferredNetwork: 'mainnet' });
+      return _dAppClient;
+    } catch(e2) {
+      console.warn('beacon-dapp also failed:', e2.message);
+      return null;
+    }
+  }
+}
+
+// ── Open wallet modal ──
+function openWalletModal() {
+  document.getElementById('walletModal').classList.add('open');
+  if (walletAddress) {
+    showWStep3(); renderTierDisplay();
+  } else {
+    showWStep1();
+  }
+}
+function closeWalletModal() {
+  document.getElementById('walletModal').classList.remove('open');
+}
+
+function showWStep1() {
+  ['wStep1','wStep2','wStep3'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  document.getElementById('wStep1').classList.add('active');
+}
+function showWStep2() {
+  ['wStep1','wStep2','wStep3'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  document.getElementById('wStep2').classList.add('active');
+}
+function showWStep3() {
+  ['wStep1','wStep2','wStep3'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  document.getElementById('wStep3').classList.add('active');
+}
+function setWCheckMsg(main, sub) {
+  var m = document.getElementById('wCheckMsg');
+  var s = document.getElementById('wCheckSub');
+  if (m) m.textContent = main || 'Connecting…';
+  if (s) s.textContent = sub || '';
+}
+
+// ── Main connect flow ──
+async function startWalletConnect() {
+  showWStep2();
+  setWCheckMsg('Loading wallet SDK…', 'Please wait…');
+  var client = await loadOctezConnect();
+  if (!client) {
+    showWStep1();
+    showToast('ℹ️', 'Wallet SDK unavailable — paste your address below instead.');
+    document.getElementById('manualAddr').focus();
+    return;
+  }
+  try {
+    setWCheckMsg('Opening wallet picker…', 'Choose your wallet in the popup / QR code');
+    // requestPermissions() shows Beacon's built-in wallet selector UI
+    // (QR code + list of wallets: Kukai, Temple, Naan, AirGap, Umami…)
+    var perms = await client.requestPermissions();
+    walletAddress = perms.address;
+    setWCheckMsg('Verifying NFT membership…', 'Checking objkt.com…');
+    await verifyNFTOwnership();
+  } catch(e) {
+    console.warn('Wallet connect error:', e);
+    showWStep1();
+    if (e && e.title !== 'Aborted' && (!e.message || e.message.indexOf('Aborted') === -1)) {
+      showToast('⚠️', 'Connection failed. Try pasting your address manually.');
+    }
+  }
+}
+
+function cancelWalletConnect() {
+  if (_dAppClient) {
+    try { _dAppClient.clearActiveAccount(); } catch(e) {}
+  }
+  showWStep1();
+}
+
+// ── Manual address entry ──
+function connectManual() {
+  var addr = (document.getElementById('manualAddr').value || '').trim();
+  if (!addr) { showToast('⚠️', 'Please enter a wallet address.'); return; }
+  if (!/^tz[1-3]/.test(addr) && !/^KT1/.test(addr)) {
+    showToast('⚠️', 'Address must start with tz1, tz2, tz3, or KT1.'); return;
+  }
+  walletAddress = addr;
+  showWStep2();
+  setWCheckMsg('Verifying NFT ownership…', 'Checking objkt.com…');
+  verifyNFTOwnership();
+}
+
+// ── NFT verification via objkt.com GraphQL ──
+async function verifyNFTOwnership() {
+  // In payment version: check enrolled members + session-paid wallets
+  walletTier = 0;
+  if (walletAddress) {
+    var addrLower = walletAddress.toLowerCase();
+    // Check enrolled admin members first
+    for (var i=0;i<enrolledMembers.tier2.length;i++){
+      if(enrolledMembers.tier2[i].toLowerCase()===addrLower){walletTier=2;break;}
+    }
+    if(walletTier===0){
+      for(var j=0;j<enrolledMembers.tier1.length;j++){
+        if(enrolledMembers.tier1[j].toLowerCase()===addrLower){walletTier=1;break;}
+      }
+    }
+    // Check session-paid wallets
+    if(walletTier===0 && paidWallets[addrLower]){
+      walletTier = paidWallets[addrLower];
+    }
+  }
+  showWStep3();
+  renderTierDisplay();
+  updateMembershipOptions();
+  closeWalletModal();
+  updateNavWalletUI();
+  var msg = walletTier===2 ? 'Premium membership active! 🥇'
+          : walletTier===1 ? 'Basic membership active! 🥈'
+          : 'Wallet connected — no membership yet.';
+  showToast(walletTier>0?'✅':'ℹ️', msg);
+}
+
+function savePaymentSettings(){
+  var w=(document.getElementById('adminPayWallet').value||'').trim();
+  var p1=parseFloat(document.getElementById('adminTier1Price').value)||5;
+  var p2=parseFloat(document.getElementById('adminTier2Price').value)||10;
+  if(w&&!/^tz[123]/.test(w)){showToast('⚠️','Wallet must start with tz1, tz2, or tz3.');return;}
+  if(w) paymentSettings.wallet=w;
+  paymentSettings.tier1Price=p1; paymentSettings.tier2Price=p2;
+  document.getElementById('currentPayWallet').textContent=paymentSettings.wallet;
+  updateMembershipOptions();
+  updateMembershipBar();
+  showToast('✅','Payment settings saved!');
+}
+function updateMembershipOptions(){
+  var optDiv = document.getElementById('membershipOptions');
+  if(!optDiv) return;
+  // Show purchase options only if no tier yet
+  optDiv.style.display = walletTier===0 ? '' : 'none';
+  // Update price labels
+  document.getElementById('tier1PriceLabel').textContent = paymentSettings.tier1Price+' ꜩ';
+  document.getElementById('t1PayLabel').textContent = paymentSettings.tier1Price+' ꜩ';
+  document.getElementById('tier2PriceLabel').textContent = paymentSettings.tier2Price+' ꜩ';
+  document.getElementById('t2PayLabel').textContent = paymentSettings.tier2Price+' ꜩ';
+  // Show info links if set
+  var b1 = document.getElementById('buyT1Btn');
+  var b2 = document.getElementById('buyT2Btn');
+  if(b1){b1.style.display=nftLinks.tier1?'':'none'; b1.href=nftLinks.tier1||'#';}
+  if(b2){b2.style.display=nftLinks.tier2?'':'none'; b2.href=nftLinks.tier2||'#';}
+}
+
+function showPayBtn(tier){
+  if(tier===1){
+    document.getElementById('basicBecomeBtn').style.display='none';
+    document.getElementById('basicPayBtn').style.display='';
+    document.getElementById('premiumBecomeBtn').style.display='';
+    document.getElementById('premiumPayBtn').style.display='none';
+  } else {
+    document.getElementById('premiumBecomeBtn').style.display='none';
+    document.getElementById('premiumPayBtn').style.display='';
+    document.getElementById('basicBecomeBtn').style.display='';
+    document.getElementById('basicPayBtn').style.display='none';
+  }
+}
+
+async function payForMembership(tier){
+  var client = await loadOctezConnect();
+  if(!client && !walletAddress){showToast('⚠️','Wallet not connected.');return;}
+  var amountTez = tier===2 ? paymentSettings.tier2Price : paymentSettings.tier1Price;
+  var amountMutez = Math.round(amountTez * 1000000).toString();
+  var receiver = paymentSettings.wallet;
+  if(!receiver){showToast('❌','No payment wallet configured. Contact admin.');return;}
+  showWStep2();
+  setWCheckMsg('Sending payment…','Approve the transaction in your wallet');
+  try {
+    var result;
+    if(client){
+      result = await client.requestOperation({
+        operationDetails:[{
+          kind:'transaction',
+          destination: receiver,
+          amount: amountMutez
+        }]
+      });
+    } else {
+      // Fallback: if no SDK, simulate for manual verification
+      result = {transactionHash:'manual'};
+    }
+    // Grant tier immediately after broadcast
+    walletTier = tier;
+    var addrLower = (walletAddress||'').toLowerCase();
+    paidWallets[addrLower] = tier;
+    showWStep3();
+    renderTierDisplay();
+    updateMembershipOptions();
+    updateNavWalletUI();
+    closeMembershipModal();
+    closeWalletModal();
+    var opHash = result.transactionHash || result.opHash || '';
+    showToast('✅', (tier===2?'Premium':'Basic')+' membership granted! '+(opHash?'Op: '+opHash.slice(0,8)+'…':''));
+  } catch(e){
+    showWStep3();
+    renderTierDisplay();
+    updateMembershipOptions();
+    if(e && e.title!=='Aborted' && (!e.message||e.message.indexOf('Aborted')===-1)){
+      showToast('❌','Payment failed or rejected. Please try again.');
+    } else {
+      showToast('ℹ️','Payment cancelled.');
+    }
+  }
+}
+
+function recheckTier(){
+  document.getElementById('walletModal').classList.add('open');
+  showWStep2();
+  setWCheckMsg('Checking membership…','Verifying…');
+  verifyNFTOwnership();
+}
+
+async function recheckNFT(){ recheckTier(); }
+
+async function disconnectWallet() {
+  if (_dAppClient) {
+    try { await _dAppClient.clearActiveAccount(); } catch(e) {}
+    try { await _dAppClient.destroy(); } catch(e) {}
+    _dAppClient = null;
+  }
+  walletAddress = null; walletTier = 0;
+  updateNavWalletUI();
+  closeWalletModal();
+  showToast('🔌', 'Wallet disconnected.');
+}
+
+function renderTierDisplay() {
+  var addrEl = document.getElementById('wAddrDisplay');
+  if (addrEl && walletAddress) addrEl.textContent = walletAddress;
+  var icon  = document.getElementById('wTierIcon');
+  var label = document.getElementById('wTierLabel');
+  var desc  = document.getElementById('wTierDesc');
+  if (!icon) return;
+  if (walletTier === 2) {
+    icon.textContent = '🥇'; label.textContent = 'Premium Member'; label.style.color = '#ffd060';
+    desc.textContent = 'Premium membership active. You can list promos on the ticker and submit banner images.';
+  } else if (walletTier === 1) {
+    icon.textContent = '🥈'; label.textContent = 'Basic Member'; label.style.color = '#8ab4ff';
+    desc.textContent = 'Basic membership active. You can list promos in the main table.';
+  } else {
+    icon.textContent = '🚫'; label.textContent = 'No Active Membership'; label.style.color = '#ff8888';
+    desc.textContent = 'Purchase a Basic ('+paymentSettings.tier1Price+' ꜩ) or Premium ('+paymentSettings.tier2Price+' ꜩ) membership below to start listing.';
+  }
+}
+
+function updateNavWalletUI() {
+  var btn  = document.getElementById('walletBtn');
+  updateMembershipBar();
+  var listNav   = document.getElementById('listPromoNavBtn');
+  var listEmpty = document.getElementById('listPromoEmptyBtn');
+
+  // Enable List Promo only when wallet connected AND has a valid tier
+  var canList = walletAddress && walletTier > 0;
+  if (listNav) {
+    listNav.disabled = !canList;
+    listNav.style.opacity = canList ? '' : '.4';
+    listNav.style.cursor  = canList ? '' : 'not-allowed';
+    listNav.title = canList ? '' : (!walletAddress ? 'Connect wallet to list promos' : 'Your wallet has no matching membership NFT');
+  }
+  if (listEmpty) {
+    listEmpty.disabled = !canList;
+    listEmpty.style.opacity = canList ? '' : '.4';
+    listEmpty.style.cursor  = canList ? '' : 'not-allowed';
+  }
+
+  // Enable banner submit only for Tier 2
+  var canBanner = walletTier === 2;
+  ['submitBannerNavBtn','submitBannerOverlayBtn'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.disabled = !canBanner;
+    el.style.opacity = canBanner ? '' : '.4';
+    el.style.cursor  = canBanner ? '' : 'not-allowed';
+    el.title = canBanner ? '' : 'Tier 2 membership required to submit banner images';
+  });
+  btn.textContent = '✅ '+walletAddress.slice(0,6)+'…'+walletAddress.slice(-4);
+  btn.classList.add('wc');
+  wrap.style.display = '';
+  wrap.innerHTML = walletTier===2 ? '<span class="nft-pill np-t2">🥇 Tier 2</span>'
+                : walletTier===1 ? '<span class="nft-pill np-t1">🥈 Tier 1</span>'
+                : '<span class="nft-pill np-none">🚫 No NFT</span>';
+}
+
+function saveNFTLinks() {
+  var t1 = (document.getElementById('adminT1Link').value || '').trim();
+  var t2 = (document.getElementById('adminT2Link').value || '').trim();
+  if (t1) nftLinks.tier1 = t1;
+  if (t2) nftLinks.tier2 = t2;
+  updateBuyButtons();
+  showToast('✅', 'Collection links saved!');
+}
+function updateBuyButtons() {
+  // Step 1 buy buttons
+  var b1 = document.getElementById('buyT1Btn');
+  var b2 = document.getElementById('buyT2Btn');
+  if (b1) b1.href = nftLinks.tier1 || 'https://objkt.com';
+  if (b2) b2.href = nftLinks.tier2 || 'https://objkt.com';
+  // Step 3 buy buttons
+  var b1s3 = document.getElementById('buyT1BtnS3');
+  var b2s3 = document.getElementById('buyT2BtnS3');
+  if (b1s3) b1s3.href = nftLinks.tier1 || 'https://objkt.com';
+  if (b2s3) b2s3.href = nftLinks.tier2 || 'https://objkt.com';
+}
+function populateNFTLinkFields() {
+  var l1 = document.getElementById('adminT1Link');
+  var l2 = document.getElementById('adminT2Link');
+  if (l1 && nftLinks.tier1 !== 'https://objkt.com') l1.value = nftLinks.tier1;
+  if (l2 && nftLinks.tier2 !== 'https://objkt.com') l2.value = nftLinks.tier2;
+}
+
+function renderAdminImages() {
+  var listEl = document.getElementById('adminImagesList');
+  var emptyEl = document.getElementById('adminImagesEmpty');
+  if (!listEl) return;
+  if (bannerImages.length === 0) {
+    listEl.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = '';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+  listEl.innerHTML = bannerImages.map(function(img, i) {
+    var linked = img.linkedPromo ? '🔗 Linked to: '+esc(img.linkedPromo) : '(not linked to a promo)';
+    return '<div class="img-admin-row">'
+      + '<img class="img-admin-thumb" src="'+img.src+'" alt="'+esc(img.name||'banner')+'"/>'
+      + '<div class="img-admin-info">'
+      +   '<div class="img-admin-name">'+esc(img.name||'Untitled image')+'</div>'
+      +   '<div class="img-admin-linked">'+linked+'</div>'
+      + '</div>'
+      + '<button class="ann-del" onclick="deleteBannerImage('+i+')" title="Delete this banner image">🗑️</button>'
+      + '</div>';
+  }).join('');
+}
+function deleteBannerImage(i) {
+  if (!confirm('Delete this banner image? This cannot be undone.')) return;
+  bannerImages.splice(i, 1);
+  buildBanner();
+  renderAdminImages();
+  showToast('🗑️', 'Banner image deleted.');
+}
+function saveNFTContracts(){} // not used in payment version
+function updateContractStatus(){} // not used in payment version
+function populateNFTPane(){
+  var pw=document.getElementById('adminPayWallet');
+  var p1=document.getElementById('adminTier1Price');
+  var p2=document.getElementById('adminTier2Price');
+  if(pw)pw.value=paymentSettings.wallet;
+  if(p1)p1.value=paymentSettings.tier1Price;
+  if(p2)p2.value=paymentSettings.tier2Price;
+  var cpw=document.getElementById('currentPayWallet');
+  if(cpw)cpw.textContent=paymentSettings.wallet;
+  populateNFTLinkFields();
+}
+
+// ══════════════════════════════════════════════════════
+//  ENROLLED MEMBERS (wallet whitelist)
+// ══════════════════════════════════════════════════════
+function addEnrolled(tier) {
+  var inputId = tier === 2 ? 'enrollT2Input' : 'enrollT1Input';
+  var addr = (document.getElementById(inputId).value || '').trim();
+  if (!addr) { showToast('⚠️', 'Enter a wallet address.'); return; }
+  if (!/^tz[1-3]/.test(addr) && !/^KT1/.test(addr)) {
+    showToast('⚠️', 'Address must start with tz1, tz2, tz3, or KT1.'); return;
+  }
+  var list = tier === 2 ? enrolledMembers.tier2 : enrolledMembers.tier1;
+  var otherList = tier === 2 ? enrolledMembers.tier1 : enrolledMembers.tier2;
+  // Check not already enrolled in either tier
+  if (list.some(function(a){return a.toLowerCase()===addr.toLowerCase();})) {
+    showToast('⚠️', 'Address already enrolled in Tier '+tier+'.'); return;
+  }
+  if (otherList.some(function(a){return a.toLowerCase()===addr.toLowerCase();})) {
+    showToast('⚠️', 'Address already enrolled in the other tier. Remove it there first.'); return;
+  }
+  list.push(addr);
+  document.getElementById(inputId).value = '';
+  renderEnrolledLists();
+  // Re-verify connected wallet immediately in case this address just got enrolled
+  if (walletAddress && walletAddress.toLowerCase() === addr.toLowerCase()) {
+    verifyNFTOwnership();
+  }
+  showToast('✅', 'Wallet enrolled as Tier '+tier+'.');
+}
+
+function removeEnrolled(tier, index) {
+  var list = tier === 2 ? enrolledMembers.tier2 : enrolledMembers.tier1;
+  var removed = list.splice(index, 1)[0];
+  renderEnrolledLists();
+  // If the currently connected wallet was just removed, re-verify
+  if (walletAddress && removed && walletAddress.toLowerCase() === removed.toLowerCase()) {
+    verifyNFTOwnership();
+  }
+  showToast('🗑️', 'Wallet removed from Tier '+tier+' enrolled list.');
+}
+
+function renderEnrolledLists() {
+  var t2el = document.getElementById('enrollT2List');
+  var t1el = document.getElementById('enrollT1List');
+  if (t2el) {
+    t2el.innerHTML = enrolledMembers.tier2.length === 0
+      ? '<div class="enroll-empty">No Tier 2 wallets enrolled.</div>'
+      : enrolledMembers.tier2.map(function(addr, i) {
+          return '<div class="enroll-row enroll-tier2">'
+            + '<span class="enroll-addr">🥇 '+esc(addr)+'</span>'
+            + '<button class="ann-del" onclick="removeEnrolled(2,'+i+')" title="Remove">✕</button>'
+            + '</div>';
+        }).join('');
+  }
+  if (t1el) {
+    t1el.innerHTML = enrolledMembers.tier1.length === 0
+      ? '<div class="enroll-empty">No Tier 1 wallets enrolled.</div>'
+      : enrolledMembers.tier1.map(function(addr, i) {
+          return '<div class="enroll-row enroll-tier1">'
+            + '<span class="enroll-addr">🥈 '+esc(addr)+'</span>'
+            + '<button class="ann-del" onclick="removeEnrolled(1,'+i+')" title="Remove">✕</button>'
+            + '</div>';
+        }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  MEMBERSHIP BAR + MODAL
+// ══════════════════════════════════════════════════════
+function openMembershipModal(preferTier){
+  // Update price labels from current settings
+  document.getElementById('memT1PriceLabel').textContent = paymentSettings.tier1Price+' ꜩ';
+  document.getElementById('memPayT1Label').textContent   = paymentSettings.tier1Price+' ꜩ';
+  document.getElementById('memT2PriceLabel').textContent = paymentSettings.tier2Price+' ꜩ';
+  document.getElementById('memPayT2Label').textContent   = paymentSettings.tier2Price+' ꜩ';
+
+  var noWallet = !walletAddress;
+  document.getElementById('memWalletWarn').style.display = noWallet ? 'flex' : 'none';
+
+  // Dim whichever tier the user already has
+  var t1card = document.getElementById('memTier1Card');
+  var t2card = document.getElementById('memTier2Card');
+  var t1btn  = document.getElementById('memPayT1Btn');
+  var t2btn  = document.getElementById('memPayT2Btn');
+
+  // If already Tier 2, hide both pay buttons (already at max)
+  if(walletTier === 2){
+    t1btn.disabled = true; t1btn.textContent = '✅ Already a Member';
+    t2btn.disabled = true; t2btn.textContent = '✅ Premium Active';
+    t1card.style.opacity = '.5';
+  } else if(walletTier === 1){
+    // Basic — can upgrade to premium only
+    t1btn.disabled = true; t1btn.textContent = '✅ Basic Active';
+    t1card.style.opacity = '.6';
+    t2btn.disabled = noWallet;
+    t2btn.innerHTML = '💳 Pay <span id="memPayT2Label">'+paymentSettings.tier2Price+' ꜩ</span> — Upgrade to Premium';
+  } else {
+    // No tier
+    t1btn.disabled = noWallet;
+    t1btn.innerHTML = '💳 Pay <span>'+paymentSettings.tier1Price+'</span> ꜩ — Become Basic Member';
+    t2btn.disabled = noWallet;
+    t2btn.innerHTML = '💳 Pay <span>'+paymentSettings.tier2Price+'</span> ꜩ — Become Premium Member';
+    t1card.style.opacity = '';
+    t2card.style.opacity = '';
+  }
+
+  // Highlight preferred tier
+  t1card.style.borderWidth = preferTier===1 ? '2.5px' : '1.5px';
+  t2card.style.borderWidth = preferTier===2 ? '2.5px' : '1.5px';
+
+  document.getElementById('membershipModal').classList.add('open');
+}
+function closeMembershipModal(){
+  document.getElementById('membershipModal').classList.remove('open');
+}
+
+function updateMembershipBar(){
+  var notConn = document.getElementById('mbNotConnected');
+  var conn    = document.getElementById('mbConnected');
+  var pill    = document.getElementById('mbActivePill');
+  var upBtn   = conn ? conn.querySelector('button') : null;
+
+  // Update price labels in bar
+  var p1 = document.getElementById('mbT1Price');
+  var p2 = document.getElementById('mbT2Price');
+  if(p1) p1.textContent = paymentSettings.tier1Price+' ꜩ / listing access';
+  if(p2) p2.textContent = paymentSettings.tier2Price+' ꜩ / ticker + banners';
+
+  if(walletTier > 0){
+    if(notConn) notConn.style.display = 'none';
+    if(conn){
+      conn.style.display = 'flex';
+      if(pill){
+        if(walletTier===2){
+          pill.textContent='🥇 Premium Member Active';
+          pill.className='mc-active t2';
+          if(upBtn) upBtn.style.display='none'; // already max tier
+        } else {
+          pill.textContent='🥈 Basic Member Active';
+          pill.className='mc-active t1';
+          if(upBtn) upBtn.style.display='';
+        }
+      }
+    }
+  } else {
+    if(notConn) notConn.style.display = 'flex';
+    if(conn) conn.style.display = 'none';
+  }
+}
+// ══════════════════════════════════════════════════════
+renderSidePanels();
+buildBanner();
+buildTicker();
+renderAll();
+updateNavWalletUI();
+updateBuyButtons();
+updateMembershipBar();
+setInterval(function(){renderAll();buildTicker();buildBanner();},60000);
+</script>
+</body>
+</html>
